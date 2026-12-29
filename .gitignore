@@ -5,6 +5,7 @@ build.log
 web/fonts/
 Ogarniam.xcodeproj/
 App/Info.plist
+Widgets/Info.plist
 __pycache__/
 .DS_Store
 # kopie danych z aplikacji nigdy nie powinny tu trafic

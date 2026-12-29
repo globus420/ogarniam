@@ -12,7 +12,7 @@ struct OgarniamApp: App {
             WebView()
                 .ignoresSafeArea()
                 .background(Color("Launch").ignoresSafeArea())
-                .preferredColorScheme(bridge.dark ? .dark : .light)
+                .preferredColorScheme(bridge.scheme)
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                     Bridge.shared.resumed()
                 }

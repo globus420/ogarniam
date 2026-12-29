@@ -25,7 +25,7 @@ if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Rele
   exit 1
 fi
 APP="out/Release-iphoneos/Ogarniam.app"
-for f in Info.plist Ogarniam web/index.html web/js/app.js Assets.car; do
+for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
   [ -e "$APP/$f" ] || { say "### Brakuje pliku $f w gotowej aplikacji."; exit 1; }
 done
 rm -rf Payload Ogarniam.ipa
@@ -34,8 +34,8 @@ cp -R "$APP" Payload/
 zip -qry Ogarniam.ipa Payload
 ls -lh Ogarniam.ipa
 if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
-  gh release create "v2.$GITHUB_RUN_NUMBER" Ogarniam.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-    --title "Ogarniam 2.$GITHUB_RUN_NUMBER" --notes "Pobierz Ogarniam.ipa i otworz w SideStore." --latest
+  gh release create "v3.$GITHUB_RUN_NUMBER" Ogarniam.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+    --title "Ogarniam 3.$GITHUB_RUN_NUMBER" --notes "Pobierz Ogarniam.ipa i otworz w SideStore." --latest
   say "### Gotowe"
   say "Pobierz: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Ogarniam.ipa"
 fi

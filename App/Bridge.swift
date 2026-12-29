@@ -19,13 +19,18 @@ struct Message: Decodable {
     let notes: [Note]?
     let k: Int?
     let dark: Bool?
+    let auto: Bool?
+    let title: String?
+    let symbol: String?
+    let start: Double?
+    let end: Double?
 }
 
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
 final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate {
     static let shared = Bridge()
 
-    @Published var dark = true
+    @Published var scheme: ColorScheme? = .dark
     private var web: WKWebView?
     private var pageReady = false
 
@@ -90,8 +95,16 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "haptic":
             haptic(msg.k ?? 1)
         case "theme":
-            let value = msg.dark ?? true
-            if value != dark { dark = value }
+            // W trybie Auto decyduje ustawienie telefonu
+            let value: ColorScheme? = msg.auto == true ? nil : (msg.dark == false ? .light : .dark)
+            if value != scheme { scheme = value }
+        case "activity":
+            if let start = msg.start, let end = msg.end {
+                TimerActivity.start(title: msg.title ?? "Ogarniam", symbol: msg.symbol ?? "timer",
+                                    from: Date(timeIntervalSince1970: start / 1000), to: Date(timeIntervalSince1970: end / 1000))
+            }
+        case "activityEnd":
+            TimerActivity.end()
         case "copy":
             UIPasteboard.general.string = msg.json
         case "share":

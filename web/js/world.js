@@ -116,14 +116,15 @@ function simulate(dt,t,E){const c=T.c;for(const p of parts){if(p.delay>0){p.dela
  const X=[];if(E.night>.5&&T.mode!==6)for(const q of picks)if(q.glow)X.push({x:q.x,y:q.y,z:q.z,s:.55*q.glow,sh:0,c:col(c.glow),a:.35*E.night,r:0,w:1});
  return[...parts.filter(p=>!(p.delay>0)),...W,...amb,...X]}
 /* ===== Kamera ===== */
-const VIEWS={today:{t:[0,.75,.3],w:11.4,h:8.6,y:.42,p:.42},island:{t:[0,-.1,0],w:13.2,h:12,y:.42,p:.5},bills:{t:[-2.75,2.6,1.2],w:4.6,h:3.5,y:-.12,p:.16},shop:{t:[2.55,2.6,1.35],w:4.6,h:3.5,y:.14,p:.16},glow:{t:[.45,2.65,.1],w:4.6,h:3.5,y:-.5,p:.15}};
+const gy=(x,z)=>Math.abs(x-.3)<.5&&z>4.2&&z<6.5?1.68:yAt(x,z);
+const VIEWS={quit:{t:[.35,2.6,4.7],w:4.7,h:3.6,y:.5,p:.17},today:{t:[0,.75,.3],w:11.4,h:8.6,y:.42,p:.42},island:{t:[0,-.1,0],w:13.2,h:12,y:.42,p:.5},bills:{t:[-2.75,2.6,1.2],w:4.6,h:3.5,y:-.12,p:.16},shop:{t:[2.55,2.6,1.35],w:4.6,h:3.5,y:.14,p:.16},glow:{t:[.45,2.65,.1],w:4.6,h:3.5,y:-.5,p:.15}};
 const goal=()=>{const v=VIEWS[view],a=cv.clientWidth/Math.max(1,cv.clientHeight),f=.5,d=Math.max(v.w/(2*Math.tan(f/2)*a),v.h/(2*Math.tan(f/2)))/(view==='island'?zoom:1);return{t:v.t,d,y:v.y+uYaw,p:clamp(v.p+uPitch,.08,1.25),f}};
 const eyeOf=c=>[c.t[0]+Math.sin(c.y)*Math.cos(c.p)*c.d,c.t[1]+Math.sin(c.p)*c.d,c.t[2]+Math.cos(c.y)*Math.cos(c.p)*c.d];
 /* ===== Klatka ===== */
 function anim(k,t){const f=flash[k];if(f==null)return[1,0];const u=(t-f)/.55;if(u>1||u<0){if(u>1)delete flash[k];return[1,0]}const b=Math.sin(u*Math.PI*3)*Math.exp(-u*3.5)*.16;return[1+b,Math.exp(-u*6)*.5]}
 const pop=k=>{const g=grow[k];if(g==null)return 1;const u=clamp((hTime-g)/.9);if(hTime<g)return .001;if(u>=1){delete grow[k];return 1}return 1+Math.pow(2,-9*u)*Math.sin((u*9-.75)*TAU/3.2)*-1*1.0+(u===0?-1:0)};
 const spring=k=>{const g=grow[k];if(g==null)return 1;const u=(hTime-g)/1;if(u<=0)return .001;if(u>=1){delete grow[k];return 1}return Math.max(.001,1-Math.pow(2,-8*u)*Math.cos(u*TAU*1.9))};
-function heroStep(dt,t){const spot={bills:[-2.35,1.75,.15],shop:[2.05,1.75,.35],glow:[.15,.35,.25]}[view];if(spot){if(!hero.spot||hero.spot!==view){hero.to=[spot[0],spot[1]];hero.face=spot[2];hero.spot=view;if(Math.hypot(hero.x-spot[0],hero.z-spot[1])>2.2){hero.x=mix(spot[0],hero.x,.35);hero.z=mix(spot[1],hero.z,.35)}}}else if(hero.spot){hero.spot=null;hero.wait=1.5}
+function heroStep(dt,t){const spot={bills:[-2.35,1.75,.15],shop:[2.05,1.75,.35],glow:[.15,.35,.25],quit:[.3,4.85,.2]}[view];if(spot){if(!hero.spot||hero.spot!==view){hero.to=[spot[0],spot[1]];hero.face=spot[2];hero.spot=view;if(Math.hypot(hero.x-spot[0],hero.z-spot[1])>2.2){hero.x=mix(spot[0],hero.x,.35);hero.z=mix(spot[1],hero.z,.35)}}}else if(hero.spot){hero.spot=null;hero.wait=1.5}
  if(hero.to){const dx=hero.to[0]-hero.x,dz=hero.to[1]-hero.z,d=Math.hypot(dx,dz);if(d<.06){hero.to=null;hero.wait=2.5+Math.random()*4}else{const v=(spot?1.7:.75)*dt;hero.x+=dx/d*Math.min(v,d);hero.z+=dz/d*Math.min(v,d);turn(hero,Math.atan2(dx,dz),dt);hero.walk=Math.min(1,hero.walk+dt*5)}}else{hero.walk=Math.max(0,hero.walk-dt*5);turn(hero,(cam?cam.y:0)+(spot?hero.face*.7:0),dt*(spot?1.3:.8));if(!spot&&(hero.wait-=dt)<0&&!rm)hero.to=WAY[Math.floor(Math.random()*WAY.length)]}}
 const turn=(o,a,dt)=>{let d=((a-o.a+Math.PI)%TAU+TAU)%TAU-Math.PI;o.a+=d*Math.min(1,dt*7)};
 function compose(t,dt,E){const it=[],P=[];const add=(mesh,Mx,o)=>mesh&&it.push({mesh,M:Mx,...o}),A=M4.trs,m=M4.mul;
@@ -142,7 +143,7 @@ function compose(t,dt,E){const it=[],P=[];const add=(mesh,Mx,o)=>mesh&&it.push({
  // łódka
  {const by=Math.max(.12,L-.07),w=L>.25?1:0;const X=1.45,Z=5.75;const[s,f]=anim('boat',hTime);add(M.boat,A(X,by+Math.sin(t*1.3)*.03*w,Z,.5+Math.sin(t*.35)*.08,s,Math.sin(t*1.1)*.05*w,w?Math.sin(t*.9)*.05:.22),{flash:f});P.push({k:'boat',x:X,y:by+.4,z:Z,r:.8})}
  // bohater
- {heroStep(dt,t);const y=yAt(hero.x,hero.z),ju=(hTime-hero.jump)/.55,J=ju>=0&&ju<2?Math.abs(Math.sin(ju*Math.PI))*(ju<1?.75:.35):0,ch=hTime-hero.cheer<1.6?1:0,wv=hTime-hero.wave<2?1:0,w=hero.walk,ph=t*8.5,sq=J<.05&&ju>0&&ju<2.2?.93:1,br=1+Math.sin(t*2.1)*.012,K=1.28;const B=A(hero.x,y+J+Math.abs(Math.sin(ph))*.035*w,hero.z,hero.a+(ch?Math.sin(t*10)*.12:0),[K*(2-sq),K*sq,K*(2-sq)]);
+ {heroStep(dt,t);const y=gy(hero.x,hero.z),ju=(hTime-hero.jump)/.55,J=ju>=0&&ju<2?Math.abs(Math.sin(ju*Math.PI))*(ju<1?.75:.35):0,ch=hTime-hero.cheer<1.6?1:0,wv=hTime-hero.wave<2?1:0,w=hero.walk,ph=t*8.5,sq=J<.05&&ju>0&&ju<2.2?.93:1,br=1+Math.sin(t*2.1)*.012,K=1.28;const B=A(hero.x,y+J+Math.abs(Math.sin(ph))*.035*w,hero.z,hero.a+(ch?Math.sin(t*10)*.12:0),[K*(2-sq),K*sq,K*(2-sq)]);
   add(M.hero.body,m(B,A(0,.3,0,0,[1,br,1],w*.07)));const Hd=m(B,A(0,.64+(br-1)*2,0,Math.sin(t*.6)*.16*(1-w),1,Math.sin(t*.9)*.03-(J>0?.12:0),Math.sin(t*1.1)*.03));add(M.hero.head,Hd);const bl=(t%3.7)<.11?.08:1;add(M.hero.eyes,m(Hd,A(0,.265*(1-bl),0,0,[1,bl,1])),{noShadow:1});
   for(const s of[1,-1]){add(M.hero.leg,m(B,A(s*.1,.3,0,0,1,Math.sin(ph+(s>0?0:Math.PI))*.65*w+(J>0?-.35:0))));const up2=ch||J>.1?2.6:wv&&s>0?2.5+Math.sin(t*12)*.35:0;add(M.hero.arm,m(B,A(s*.225,.58,0,0,1,Math.sin(ph+(s>0?Math.PI:0))*.7*w,up2?s*up2:s*(.2+Math.sin(t*2)*.03))))}
   if(S.full){const cb=.61+Math.sin(t*2)*.03,cs=clamp((hTime-(grow.rb||-9))/.8);add(M.hero.crown,m(Hd,A(0,cb+(1-cs)*1.6,0,t*.7,cs)));P.push({glow:.8,x:hero.x,y:y+J+1.75,z:hero.z})}P.push({k:'hero',x:hero.x,y:y+.65,z:hero.z,r:.65})}
@@ -172,7 +173,7 @@ function input(el){let P=new Map(),moved=0,start=null,pinch=0;el.addEventListene
  const end=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!P.size)drag=null;if(e.type==='pointerup'&&moved<9&&start)tap(e.clientX,e.clientY);if(Math.abs(vyaw)<.15)vyaw=0;kick(2)};el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
 function project(p){const r=cv.getBoundingClientRect(),q=M4.pt(VP,p);return[r.left+(q[0]*.5+.5)*r.width,r.top+(.5-q[1]*.5)*r.height,q[3]]}
 function tap(x,y){if(!VP)return;let best=null,bd=1e9;for(const p of picks){if(!p.k||buildMode!=null&&p.k!=='slot')continue;const q=project([p.x,p.y,p.z]),e=project([p.x,p.y+p.r,p.z]),rad=Math.max(24,Math.hypot(e[0]-q[0],e[1]-q[1])),d=Math.hypot(q[0]-x,q[1]-y)/rad;if(d<1&&d*3+q[2]*.02<bd){bd=d*3+q[2]*.02;best=p}}
- if(!best){onTap&&onTap(null);return}if(best.k==='hero'){hero.wave=hTime;hero.jump=hTime;burst('hearts',hero.x,yAt(hero.x,hero.z)+1.5,hero.z)}else if(best.k==='boat'){flash.boat=hTime;burst('splash',best.x,lvl,best.z,.8)}else if(best.k!=='slot'){flash[best.k]=hTime;burst('stars',best.x,best.y+.4,best.z,.6)}kick();onTap&&onTap(best)}
+ if(!best){onTap&&onTap(null);return}if(best.k==='hero'){hero.wave=hTime;hero.jump=hTime;burst('hearts',hero.x,gy(hero.x,hero.z)+1.5,hero.z)}else if(best.k==='boat'){flash.boat=hTime;burst('splash',best.x,lvl,best.z,.8)}else if(best.k!=='slot'){flash[best.k]=hTime;burst('stars',best.x,best.y+.4,best.z,.6)}kick();onTap&&onTap(best)}
 return{
  slots:SLOTS,tods:TODS,houseTier,
  init(c,tapFn){cv=c;onTap=tapFn;t0=performance.now()-3000;try{ok=Eng.init(cv)}catch(e){console.warn('3D:',e.message);ok=false}if(ok){input(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false});cv.addEventListener('webglcontextrestored',()=>{M={};try{ok=Eng.init(cv);buildTheme()}catch{ok=false}})}return ok},
@@ -181,12 +182,12 @@ return{
   if(M.terrain){const od=o.decos;decos();if(!quiet)for(const k in S.decos)if(od[k]!==S.decos[k])grow['d'+k]=hTime+.1}
   let j=0;for(let i=1;i<=6;i++){const v=i<=S.stage;if(v&&!stageV[i]&&!quiet)grow['s'+i]=hTime+.15+.18*j++;stageV[i]=v}if(S.full&&!o.full&&!quiet)grow.rb=hTime+.2;kick(quiet?.3:1.5)},
  view(v){if(v===view)return;view=v;uYaw=0;uPitch=0;zoom=1;vyaw=0;buildMode=null;kick(1.6)},
- reward(kind='stars'){hero.jump=hTime;const y=yAt(hero.x,hero.z)+1.2;if(kind==='big'){hero.cheer=hTime;burst('confetti',hero.x,y,hero.z);burst('firework',0,0,0);burst('coins',hero.x,y,hero.z)}else if(kind==='water'){burst('splash',1.4,lvl+.1,5.2,1);burst('stars',hero.x,y,hero.z,.5)}else burst(kind,hero.x,y,hero.z);kick(2.6)},
+ reward(kind='stars'){hero.jump=hTime;const y=gy(hero.x,hero.z)+1.2;if(kind==='big'){hero.cheer=hTime;burst('confetti',hero.x,y,hero.z);burst('firework',0,0,0);burst('coins',hero.x,y,hero.z)}else if(kind==='water'){burst('splash',1.4,lvl+.1,5.2,1);burst('stars',hero.x,y,hero.z,.5)}else burst(kind,hero.x,y,hero.z);kick(2.6)},
  chest(){flash.chest=hTime;const[x,z]=PLACE.chest;burst('coins',x,yAt(x,z)+.5,z,1.8);kick(2.5)},
  build(v){buildMode=v;kick()},resetCam(){uYaw=uPitch=vyaw=0;zoom=1;kick()},
  run(v){if(v&&!running){running=true;last=performance.now();requestAnimationFrame(loop)}else if(!v)running=false},
  kick,redraw(){dirty=true},get ok(){return ok},get weather(){return wx},
- heroPos(){return VP?project([hero.x,yAt(hero.x,hero.z)+1.4,hero.z]):null},
+ heroPos(){return VP?project([hero.x,gy(hero.x,hero.z)+1.4,hero.z]):null},
  debug(o){if(o.hero){hero.x=o.hero[0];hero.z=o.hero[1]}if(o.t){for(let i=0;i<o.t;i++)draw(performance.now()+i*33,.033)}},
  still(){if(ok)draw(performance.now(),.016)},
  // Mały podgląd dekoracji lub motywu jako obraz
