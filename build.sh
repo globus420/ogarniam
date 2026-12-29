@@ -1,0 +1,35 @@
+#!/bin/bash
+# Buduje niepodpisany plik Ogarniam.ipa. Podpis dodaje dopiero SideStore na telefonie.
+set -euo pipefail
+cd "$(dirname "$0")"
+say() { echo "$1"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$1" >> "$GITHUB_STEP_SUMMARY" || true; }
+xcodebuild -version
+command -v xcodegen >/dev/null || brew install xcodegen
+python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
+xcodegen generate
+if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \
+    SYMROOT="$PWD/out" OBJROOT="$PWD/out/obj" CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" \
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; then
+  say "### Budowanie nie wyszlo. Skopiuj ponizszy tekst do Claude:"
+  say '```'
+  say "$(grep -E 'error:|fatal' build.log | sort -u | head -40)"
+  say "$(tail -15 build.log)"
+  say '```'
+  tail -60 build.log
+  exit 1
+fi
+APP="out/Release-iphoneos/Ogarniam.app"
+for f in Info.plist Ogarniam web/index.html web/js/app.js Assets.car; do
+  [ -e "$APP/$f" ] || { say "### Brakuje pliku $f w gotowej aplikacji."; exit 1; }
+done
+rm -rf Payload Ogarniam.ipa
+mkdir Payload
+cp -R "$APP" Payload/
+zip -qry Ogarniam.ipa Payload
+ls -lh Ogarniam.ipa
+if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
+  gh release create "v2.$GITHUB_RUN_NUMBER" Ogarniam.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+    --title "Ogarniam 2.$GITHUB_RUN_NUMBER" --notes "Pobierz Ogarniam.ipa i otworz w SideStore." --latest
+  say "### Gotowe"
+  say "Pobierz: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Ogarniam.ipa"
+fi
