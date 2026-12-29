@@ -4,7 +4,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 say() { echo "$1"; [ -n "${GITHUB_STEP_SUMMARY:-}" ] && echo "$1" >> "$GITHUB_STEP_SUMMARY" || true; }
 xcodebuild -version
-command -v xcodegen >/dev/null || brew install xcodegen
+if ! command -v xcodegen >/dev/null; then
+  if curl -fsSL --retry 3 https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xcodegen.zip && unzip -oq /tmp/xcodegen.zip -d /tmp/xg; then
+    export PATH="$(dirname "$(find /tmp/xg -name xcodegen -type f | head -1)"):$PATH"
+  else
+    brew install xcodegen
+  fi
+fi
 python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
 xcodegen generate
 if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \
