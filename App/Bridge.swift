@@ -24,6 +24,7 @@ struct Message: Decodable {
     let symbol: String?
     let start: Double?
     let end: Double?
+    let url: String?
 }
 
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
@@ -33,6 +34,8 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     @Published var scheme: ColorScheme? = .dark
     private var web: WKWebView?
     private var pageReady = false
+    private var opening = 0
+    private var leftAt: Date?
 
     func makeWebView() -> WKWebView {
         if let web = web { return web }
@@ -55,9 +58,41 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
 
     private func openPage() {
         pageReady = false
-        if let url = URL(string: "ogarniam://app/index.html") {
-            web?.load(URLRequest(url: url))
+        opening += 1
+        let number = opening
+        let changed = Updater.shared.activate()
+        let load: () -> Void = {
+            if let url = URL(string: "ogarniam://app/index.html?b=\(Updater.shared.activeBuild)") {
+                self.web?.load(URLRequest(url: url))
+            }
+            self.watch(number)
         }
+        if changed {
+            // Nowa wersja nie moze mieszac sie ze starymi plikami z pamieci podrecznej
+            WKWebsiteDataStore.default().removeData(ofTypes: [WKWebsiteDataTypeMemoryCache, WKWebsiteDataTypeDiskCache],
+                                                    modifiedSince: Date(timeIntervalSince1970: 0)) { load() }
+        } else {
+            load()
+        }
+    }
+
+    /// Jesli nowa wersja nie ruszy w 20 sekund na widoku, wracamy do poprzedniej
+    private func watch(_ number: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
+            guard number == self.opening, !self.pageReady else { return }
+            guard UIApplication.shared.applicationState == .active else { return self.watch(number) }
+            if Updater.shared.failed() { self.openPage() }
+        }
+    }
+
+    private func checkForUpdate(manual: Bool) {
+        Updater.shared.check { state in
+            self.call("update", [state.rawValue, manual])
+        }
+    }
+
+    func left() {
+        leftAt = Date()
     }
 
     // System moze zamknac strone w tle, zeby odzyskac pamiec: otwieramy ja wtedy od nowa
@@ -78,14 +113,32 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             reply("load", [
                 "ok": saved != nil,
                 "json": saved ?? "",
-                "low": ProcessInfo.processInfo.isLowPowerModeEnabled
+                "low": ProcessInfo.processInfo.isLowPowerModeEnabled,
+                "level": Updater.nativeLevel,
+                "build": Updater.shared.activeBuild,
+                "app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             ])
         case "save":
             let ok = msg.json.map { Store.save($0) } ?? false
             if !ok { call("saveFailed", []) }
         case "ready":
             pageReady = true
+            Updater.shared.confirm()
             flushWater()
+            if Date().timeIntervalSince(Updater.shared.lastCheck) > 3600 { checkForUpdate(manual: false) }
+        case "alive":
+            // Strona dziala, ale nie mogla odczytac danych: to nie wina aktualizacji
+            pageReady = true
+            Updater.shared.confirm()
+        case "update":
+            checkForUpdate(manual: true)
+        case "reload":
+            openPage()
+        case "open":
+            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("https://github.com/globus420/ogarniam"),
+               let url = URL(string: text) {
+                UIApplication.shared.open(url)
+            }
         case "ask":
             askForNotifications()
         case "status":
@@ -133,8 +186,13 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
 
     func resumed() {
         guard pageReady else { return }
+        let away = leftAt.map { Date().timeIntervalSince($0) } ?? 0
+        leftAt = nil
+        // Po dluzszej przerwie pobrana aktualizacja wlacza sie sama
+        if away > 300, Updater.shared.hasPending { return openPage() }
         flushWater()
         sendStatus()
+        if Date().timeIntervalSince(Updater.shared.lastCheck) > 3600 { checkForUpdate(manual: false) }
     }
 
     func flushWater() {

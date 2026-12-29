@@ -11,10 +11,11 @@ if ! command -v xcodegen >/dev/null; then
     brew install xcodegen
   fi
 fi
+VERSION="3.1.${GITHUB_RUN_NUMBER:-0}"
 python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
 xcodegen generate
 if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \
-    SYMROOT="$PWD/out" OBJROOT="$PWD/out/obj" CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" \
+    SYMROOT="$PWD/out" OBJROOT="$PWD/out/obj" CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" MARKETING_VERSION="$VERSION" \
     CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1; then
   say "### Budowanie nie wyszlo. Skopiuj ponizszy tekst do Claude:"
   say '```'
@@ -34,8 +35,9 @@ cp -R "$APP" Payload/
 zip -qry Ogarniam.ipa Payload
 ls -lh Ogarniam.ipa
 if [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_RUN_NUMBER:-}" ]; then
-  gh release create "v3.$GITHUB_RUN_NUMBER" Ogarniam.ipa --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-    --title "Ogarniam 3.$GITHUB_RUN_NUMBER" --notes "Pobierz Ogarniam.ipa i otworz w SideStore." --latest
+  python3 tools/source.py "$VERSION" Ogarniam.ipa > apps.json
+  gh release create "v$VERSION" Ogarniam.ipa apps.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+    --title "Ogarniam $VERSION" --notes "Pobierz Ogarniam.ipa i otworz w SideStore." --latest
   say "### Gotowe"
   say "Pobierz: https://github.com/$GITHUB_REPOSITORY/releases/latest/download/Ogarniam.ipa"
 fi

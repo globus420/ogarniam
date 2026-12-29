@@ -16,6 +16,9 @@ struct OgarniamApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                     Bridge.shared.resumed()
                 }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                    Bridge.shared.left()
+                }
         }
     }
 }

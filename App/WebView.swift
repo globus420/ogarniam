@@ -13,13 +13,12 @@ struct WebView: UIViewRepresentable {
 /// Podaje pliki aplikacji z wnetrza paczki pod adresem ogarniam://app/...
 /// Dzieki temu wszystko dziala bez internetu, a adres jest zawsze ten sam.
 final class LocalFiles: NSObject, WKURLSchemeHandler {
-    private let root = Bundle.main.bundleURL.appendingPathComponent("web", isDirectory: true).standardizedFileURL
-
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url else {
             urlSchemeTask.didFailWithError(URLError(.badURL))
             return
         }
+        let root = Updater.shared.activeRoot
         let path = (url.path.isEmpty || url.path == "/") ? "index.html" : String(url.path.dropFirst())
         let file = root.appendingPathComponent(path).standardizedFileURL
         guard file.path.hasPrefix(root.path),

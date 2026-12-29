@@ -10,3 +10,6 @@ __pycache__/
 .DS_Store
 # kopie danych z aplikacji nigdy nie powinny tu trafic
 ogarniam-kopia-*.json
+web-*.json
+update.json
+apps.json
