@@ -76,9 +76,9 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         }
     }
 
-    /// Jesli nowa wersja nie ruszy w 20 sekund na widoku, wracamy do poprzedniej
+    /// Jesli nowa wersja nie ruszy w 12 sekund na widoku, wracamy do poprzedniej
     private func watch(_ number: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
             guard number == self.opening, !self.pageReady else { return }
             guard UIApplication.shared.applicationState == .active else { return self.watch(number) }
             if Updater.shared.failed() { self.openPage() }
