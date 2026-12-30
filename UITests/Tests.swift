@@ -138,11 +138,18 @@ final class Tests: XCTestCase {
             if board.buttons["Continue"].exists { shot("zgoda"); board.buttons["Continue"].tap(); note("alert: Continue"); break }
             sleep(1)
         }
+        let again = Date().addingTimeInterval(180)
+        while Date() < again, !log().contains("PONOWNIE") { sleep(2) }
+        let second = Date().addingTimeInterval(60)
+        while Date() < second {
+            if board.buttons["Continue"].exists { board.buttons["Continue"].tap(); note("alert 2: Continue"); break }
+            sleep(1)
+        }
         ready(120)
         shot("koniec")
         let probe = expectation(description: "port")
-        URLSession.shared.dataTask(with: URL(string: "http://127.0.0.1:8765/callback?code=x&state=y")!) { _, answer, error in
-            self.note("port po logowaniu: \(answer == nil ? "zamkniety" : "OTWARTY")")
+        URLSession.shared.dataTask(with: URLRequest(url: URL(string: "http://127.0.0.1:8765/callback?code=x&state=y")!, timeoutInterval: 8)) { _, answer, error in
+            self.note("port po logowaniu: \(answer == nil ? "bez odpowiedzi" : "OTWARTY") \((error as NSError?)?.code ?? 0)")
             probe.fulfill()
         }.resume()
         wait(for: [probe], timeout: 30)
