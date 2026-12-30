@@ -1,0 +1,38 @@
+zamienione
+Xcode 26.6
+Build version 17F113
+budowanie: 0
+g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogBurnedIntent', 'LogFoodIntent']
+/PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
+proba 1 nie ruszyla
+proba 2 nie ruszyla
+test: 0
+Test Case '-[OgarniamUITests.Tests testHevy]' started.
+WYNIK| okienko: true
+WYNIK| alert: Continue
+WYNIK| alert 2: Continue
+WYNIK| LOG poziom 3 3.3.0 hevy ## silownia false ## kcal 0 kcal ## woda 0 l / 1,5 l ## app {"ok":true} ## login {"ok":true,"user":"test_user"} ## treningi {"ok":true,"n":["m1","m2"]} ## szukanie {"ok":true,"n":24,"p":["Skyr pitny naturalny","Skyr pitny naturalny","Piątnica",64,360]} ## kod {"ok":true,"p":["Nutella",539,6.3]} ## skaner {"ok":false,"err":"none"} ## drugi raz {"ok":true,"n":1} ## po wylogowaniu {"ok":false,"err":"none"} ## PONOWNIE ## drugie logowanie {"ok":true,"user":"test_user"} ## GOTOWE
+WYNIK| port po logowaniu: bez odpowiedzi -1004
+Test Case '-[OgarniamUITests.Tests testHevy]' passed (456.145 seconds).
+Test Suite 'Selected tests' passed at 2026-12-30 20:13:46.122.
+	 Executed 1 test, with 0 failures (0 unexpected) in 456.145 (456.184) seconds
+2026-12-30 20:13:50.651 xcodebuild[30373:95895] [MT] IDETestOperationsObserverDebug: 478.989 elapsed -- Testing started completed.
+2026-12-30 20:13:50.652 xcodebuild[30373:95895] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 20:13:50.652 xcodebuild[30373:95895] [MT] IDETestOperationsObserverDebug: 478.989 sec, +478.989 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+== serwer
+GET /oauth/authorize ['client_id', 'redirect_uri', 'state'] 
+POST /api/token ['client_id', 'client_secret', 'code', 'grant_type'] authorization_code application/x-www-form-urlencoded
+GET /v1/workouts ['page', 'pageSize'] Bearer A1
+POST /api/token ['client_id', 'client_secret', 'grant_type', 'refresh_token'] refresh_token application/x-www-form-urlencoded
+GET /v1/workouts ['page', 'pageSize'] Bearer A2
+GET /v1/workouts ['page', 'pageSize'] Bearer A2
+GET /v1/workouts ['page', 'pageSize'] Bearer A2
+GET /oauth/authorize ['client_id', 'redirect_uri', 'state'] 
+POST /api/token ['client_id', 'client_secret', 'code', 'grant_type'] authorization_code application/x-www-form-urlencoded
