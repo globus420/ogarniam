@@ -7,7 +7,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-26-intel
-    timeout-minutes: 50
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -29,8 +29,8 @@ jobs:
             A=$(find dd/Build/Products -name Ogarniam.app -maxdepth 3 | head -1); find "$A" -name "extract.actionsdata" | while read f; do python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1][-70:],list(d.get('actions',{}).keys()))" "$f"; done >> $L
             [ 1 = 0 ] && plutil -p "$A/Info.plist" | grep -A24 -i "icon\|BGTask\|URLTypes" | head -60 >> $L
             xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1; sleep 60
-            xcodebuild test-without-building -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd -only-testing:OgarniamUITests/Tests/test$T -resultBundlePath /tmp/r.xcresult CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/t.log 2>&1
-            echo "test: $?" >> $L; grep -E "WYNIK\||error:|Test Case|crash" /tmp/t.log | cut -c1-3000 >> $L; tail -12 /tmp/t.log | cut -c1-300 >> $L
+            for n in 1 2 3; do rm -rf /tmp/r.xcresult; xcodebuild test-without-building -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd -only-testing:OgarniamUITests/Tests/test$T -resultBundlePath /tmp/r.xcresult CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/t.log 2>&1; X=$?; grep -q 'WYNIK|' /tmp/t.log && break; echo "proba $n nie ruszyla" >> $L; done
+            echo "test: $X" >> $L; grep -E "WYNIK\||error:|Test Case|crash" /tmp/t.log | cut -c1-3000 >> $L; tail -12 /tmp/t.log | cut -c1-300 >> $L
             xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path /tmp/att
             python3 - <<'P'
           import json,shutil,re,os
@@ -48,5 +48,5 @@ jobs:
         if: always()
         run: |
           git config user.name test; git config user.email test@example.com
-          git add -f wynik; git commit -qm "wynik ${{ matrix.os }} [skip ci]"
-          for i in 1 2 3 4 5; do git push -q origin HEAD:test-symulator && break; sleep 5; git fetch -q --depth 5 origin test-symulator; git rebase -q FETCH_HEAD || git rebase --abort; done
+          git add -f wynik; git commit -qm "wynik ${{ matrix.os }} [skip ci]"; git checkout -q -- . ; git clean -fdq -e wynik -e dd 2>/dev/null
+          set +e; for i in 1 2 3 4 5 6 7 8; do git push -q origin HEAD:test-symulator && break; sleep 5; C=$(git rev-parse HEAD); git fetch -q origin test-symulator && git checkout -q FETCH_HEAD && git checkout -q $C -- 'wynik/${{ matrix.os }}' && git commit -qm "wynik ${{ matrix.os }} [skip ci]" || git checkout -q $C; done
