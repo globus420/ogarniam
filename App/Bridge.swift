@@ -1,16 +1,9 @@
 import Foundation
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 import UserNotifications
 import WebKit
-
-struct Note: Decodable {
-    let id: String
-    let title: String
-    let body: String
-    let at: Double
-    let cat: String?
-}
 
 struct Message: Decodable {
     let t: String
@@ -25,10 +18,17 @@ struct Message: Decodable {
     let start: Double?
     let end: Double?
     let url: String?
+    let left: Int?
+    let cups: [Int]?
+    let cal: [CalItem]?
+    let w: Int?
+    let goal: Int?
+    let done: Int?
+    let all: Int?
 }
 
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
-final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate {
+final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate {
     static let shared = Bridge()
 
     @Published var scheme: ColorScheme? = .dark
@@ -36,6 +36,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     private var pageReady = false
     private var opening = 0
     private var leftAt: Date?
+    private var askedForSound = false
 
     func makeWebView() -> WKWebView {
         if let web = web { return web }
@@ -116,6 +117,8 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 "low": ProcessInfo.processInfo.isLowPowerModeEnabled,
                 "level": Updater.nativeLevel,
                 "build": Updater.shared.activeBuild,
+                "icon": UIApplication.shared.alternateIconName ?? "",
+                "sound": SoundLibrary.own,
                 "app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             ])
         case "save":
@@ -124,7 +127,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "ready":
             pageReady = true
             Updater.shared.confirm()
-            flushWater()
+            flushQueue()
             if Date().timeIntervalSince(Updater.shared.lastCheck) > 3600 { checkForUpdate(manual: false) }
         case "alive":
             // Strona dziala, ale nie mogla odczytac danych: to nie wina aktualizacji
@@ -135,7 +138,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "reload":
             openPage()
         case "open":
-            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("https://github.com/globus420/ogarniam"),
+            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("shortcuts://") || text.hasPrefix("https://github.com/globus420/ogarniam"),
                let url = URL(string: text) {
                 UIApplication.shared.open(url)
             }
@@ -144,7 +147,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "status":
             sendStatus()
         case "schedule":
-            schedule(msg.notes ?? [])
+            Notifier.save(msg.notes ?? [], day: msg.name ?? "", left: msg.left ?? 1, cups: msg.cups ?? [])
         case "haptic":
             haptic(msg.k ?? 1)
         case "theme":
@@ -158,6 +161,35 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             }
         case "activityEnd":
             TimerActivity.end()
+        case "day":
+            DayActivity.show(.init(water: msg.w ?? 0, goal: max(1, msg.goal ?? 1500), done: msg.done ?? 0, all: msg.all ?? 0,
+                                   next: msg.title ?? "", portion: msg.k ?? 250), day: msg.name ?? "")
+        case "dayEnd":
+            DayActivity.end()
+        case "test":
+            Notifier.test(msg.name ?? "default")
+        case "play":
+            SoundLibrary.play(msg.name ?? "default")
+        case "sound":
+            pickSound()
+        case "cal":
+            CalendarSync.open(ask: msg.k == 1) { self.reply("cal", $0) }
+        case "calWrite":
+            CalendarSync.write(msg.cal ?? [])
+        case "calWipe":
+            CalendarSync.wipe()
+        case "hevyKey":
+            guard let screen = top() else { return reply("hevyKey", ["ok": false]) }
+            Hevy.shared.askForKey(on: screen) { ok in self.reply("hevyKey", ["ok": ok]) }
+        case "hevy":
+            Hevy.shared.workouts(pages: msg.k ?? 1) { self.reply("hevy", $0) }
+        case "hevyOff":
+            Hevy.shared.forget()
+        case "icon":
+            let name = msg.name ?? ""
+            UIApplication.shared.setAlternateIconName(name.isEmpty ? nil : name) { error in
+                DispatchQueue.main.async { self.reply("icon", ["ok": error == nil]) }
+            }
         case "copy":
             UIPasteboard.general.string = msg.json
         case "share":
@@ -190,15 +222,20 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         leftAt = nil
         // Po dluzszej przerwie pobrana aktualizacja wlacza sie sama
         if away > 300, Updater.shared.hasPending { return openPage() }
-        flushWater()
+        flushQueue()
         sendStatus()
+        call("resumed", [])
         if Date().timeIntervalSince(Updater.shared.lastCheck) > 3600 { checkForUpdate(manual: false) }
     }
 
-    func flushWater() {
-        guard pageReady else { return }
-        let list = WaterQueue.take()
-        if !list.isEmpty { call("water", [list]) }
+    func flushQueue() {
+        guard pageReady, UIApplication.shared.applicationState != .background else { return }
+        let list = PhoneQueue.take()
+        if !list.isEmpty { call("queue", [list]) }
+    }
+
+    func calendarChanged() {
+        if pageReady { call("calChanged", []) }
     }
 
     // MARK: Powiadomienia
@@ -220,22 +257,31 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         }
     }
 
-    private func schedule(_ notes: [Note]) {
-        let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
-        // iOS trzyma najwyzej 64 zaplanowane powiadomienia
-        for note in notes.prefix(60) {
-            let date = Date(timeIntervalSince1970: note.at / 1000)
-            guard date.timeIntervalSinceNow > 1 else { continue }
-            let content = UNMutableNotificationContent()
-            content.title = note.title
-            content.body = note.body
-            content.sound = .default
-            if let cat = note.cat { content.categoryIdentifier = cat }
-            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-            center.add(UNNotificationRequest(identifier: note.id, content: content, trigger: trigger), withCompletionHandler: nil)
+    // MARK: Wlasny dzwiek
+
+    private func pickSound() {
+        guard let screen = top() else { return reply("sound", ["ok": false]) }
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.audio], asCopy: true)
+        picker.delegate = self
+        askedForSound = true
+        screen.present(picker, animated: true)
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard askedForSound, let url = urls.first else { return }
+        askedForSound = false
+        DispatchQueue.global(qos: .userInitiated).async {
+            let ok = SoundLibrary.add(url)
+            DispatchQueue.main.async {
+                if ok { SoundLibrary.play("wlasny") }
+                self.reply("sound", ok ? ["ok": true, "name": SoundLibrary.own] : ["ok": false, "err": "format"])
+            }
         }
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        askedForSound = false
+        reply("sound", ["ok": false])
     }
 
     // MARK: Telefon
@@ -248,6 +294,12 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         }
     }
 
+    private func top() -> UIViewController? {
+        var screen = web?.window?.rootViewController
+        while let next = screen?.presentedViewController { screen = next }
+        return screen
+    }
+
     private func share(_ text: String, name: String) {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         do {
@@ -255,8 +307,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         } catch {
             return
         }
-        guard var top = web?.window?.rootViewController else { return }
-        while let next = top.presentedViewController { top = next }
+        guard let top = top() else { return }
         let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = web
         top.present(sheet, animated: true)

@@ -18,6 +18,13 @@ struct OgarniamApp: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                     Bridge.shared.left()
+                    Notifier.planRefresh()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: PhoneQueue.changed)) { _ in
+                    Bridge.shared.flushQueue()
+                }
+                .onOpenURL { url in
+                    PhoneQueue.open(url)
                 }
         }
     }
@@ -28,9 +35,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        let drink = UNNotificationAction(identifier: "ADD250", title: "Wypite, +250 ml", options: [])
-        let water = UNNotificationCategory(identifier: "WATER", actions: [drink], intentIdentifiers: [], options: [])
-        center.setNotificationCategories([water])
+        Notifier.registerCategories()
+        Notifier.registerRefresh()
         return true
     }
 
@@ -41,18 +47,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         completionHandler([.banner, .sound])
     }
 
-    // Przycisk "Wypite" dziala bez otwierania aplikacji: woda czeka w kolejce do nastepnego otwarcia
+    // Przyciski w powiadomieniu dzialaja bez otwierania aplikacji: wpis czeka w kolejce do nastepnego otwarcia
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        if response.actionIdentifier == "ADD250" {
-            WaterQueue.add(ml: 250)
-            DispatchQueue.main.async {
-                if UIApplication.shared.applicationState == .active {
-                    Bridge.shared.flushWater()
-                }
-            }
-        }
-        completionHandler()
+        Notifier.handle(response, done: completionHandler)
     }
 }

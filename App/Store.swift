@@ -57,20 +57,3 @@ enum Store {
         }
     }
 }
-
-/// Woda dodana przyciskiem w powiadomieniu
-enum WaterQueue {
-    private static let key = "waterQueue"
-
-    static func add(ml: Int) {
-        var list = UserDefaults.standard.array(forKey: key) as? [[String: Double]] ?? []
-        list.append(["ml": Double(ml), "at": Date().timeIntervalSince1970 * 1000])
-        UserDefaults.standard.set(list, forKey: key)
-    }
-
-    static func take() -> [[String: Double]] {
-        let list = UserDefaults.standard.array(forKey: key) as? [[String: Double]] ?? []
-        UserDefaults.standard.removeObject(forKey: key)
-        return list
-    }
-}

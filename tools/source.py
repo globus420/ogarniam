@@ -5,8 +5,9 @@ version, ipa = sys.argv[1], sys.argv[2]
 repo = os.environ.get('GITHUB_REPOSITORY', 'globus420/ogarniam')
 data = open(ipa, 'rb').read()
 raw = f'https://raw.githubusercontent.com/{repo}/main'
-icon = raw + '/App/Assets.xcassets/AppIcon.appiconset/icon.png'
-text = 'Lista dnia, woda, nałogi, opłaty, zakupy i glow up połączone z grą 3D. Dane zostają w telefonie.'
+icon = raw + '/logo.png'
+text = 'Lista dnia, woda, przypomnienia, urodziny, opłaty, treningi i nałogi połączone z grą 3D. Dane zostają w telefonie.'
+kal = 'Aby pokazać Twoje wydarzenia i urodziny na ekranie Dziś i przypomnieć o nich. Dane zostają w telefonie.'
 json.dump({
     'name': 'Ogarniam', 'identifier': 'pl.ogarniam.source',
     'sourceURL': f'https://github.com/{repo}/releases/latest/download/apps.json',
@@ -17,8 +18,9 @@ json.dump({
         'versions': [{
             'version': version, 'buildVersion': os.environ.get('GITHUB_RUN_NUMBER', '1'),
             'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-            'localizedDescription': 'Nowa część natywna aplikacji.',
+            'localizedDescription': 'Nowe logo, częstsze przypomnienia z własnym dźwiękiem, Kalendarz iPhone’a, Hevy i Skróty.',
             'downloadURL': f'https://github.com/{repo}/releases/download/v{version}/Ogarniam.ipa',
             'size': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'minOSVersion': '16.2'}],
-        'appPermissions': {'entitlements': [], 'privacy': {}}
+        'appPermissions': {'entitlements': [], 'privacy': {
+            'NSCalendarsFullAccessUsageDescription': kal, 'NSCalendarsUsageDescription': kal}}
     }], 'news': []}, sys.stdout, ensure_ascii=False, indent=1)
