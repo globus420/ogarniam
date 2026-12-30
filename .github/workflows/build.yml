@@ -6,12 +6,12 @@ permissions:
   contents: write
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26-intel
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-26-intel]
+        os: [notif, cal, lock]
     steps:
       - uses: actions/checkout@v5
       - name: Budowanie i test
@@ -19,16 +19,17 @@ jobs:
           set +e
           W=wynik/${{ matrix.os }}; mkdir -p $W; L=$W/log.txt
           curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp/xg
+          sed -i '' "s/'TRYB'/'${{ matrix.os }}'/" web/js/tour.js; T=$(echo ${{ matrix.os }} | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
           $(find /tmp/xg -name xcodegen -type f | head -1) generate
           xcodebuild -version >> $L
           D=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | tail -1 | grep -oE "[0-9A-F-]{36}")
           xcodebuild build-for-testing -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd ARCHS=$(uname -m) CURRENT_PROJECT_VERSION=900 MARKETING_VERSION=3.3.0 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/b.log 2>&1
           R=$?; echo "budowanie: $R" >> $L; grep -E "error:|warning: .*App/|warning: .*Shared/|warning: .*Widgets/" /tmp/b.log | sort -u | head -60 >> $L
           if [ $R = 0 ]; then
-            A=$(find dd/Build/Products -name Ogarniam.app -maxdepth 3 | head -1); ls "$A" >> $L; find "$A" -name "extract.actionsdata" | while read f; do python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1][-70:],list(d.get('actions',{}).keys()))" "$f"; done >> $L
-            plutil -p "$A/Info.plist" | grep -A24 -i "icon\|BGTask\|URLTypes" | head -60 >> $L
+            A=$(find dd/Build/Products -name Ogarniam.app -maxdepth 3 | head -1); find "$A" -name "extract.actionsdata" | while read f; do python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1][-70:],list(d.get('actions',{}).keys()))" "$f"; done >> $L
+            [ 1 = 0 ] && plutil -p "$A/Info.plist" | grep -A24 -i "icon\|BGTask\|URLTypes" | head -60 >> $L
             xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1; sleep 60
-            xcodebuild test-without-building -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd -resultBundlePath /tmp/r.xcresult CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/t.log 2>&1
+            xcodebuild test-without-building -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd -only-testing:OgarniamUITests/Tests/test$T -resultBundlePath /tmp/r.xcresult CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/t.log 2>&1
             echo "test: $?" >> $L; grep -E "WYNIK\||error:|Test Case|crash" /tmp/t.log | cut -c1-3000 >> $L; tail -12 /tmp/t.log | cut -c1-300 >> $L
             xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path /tmp/att
             python3 - <<'P'

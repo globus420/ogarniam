@@ -25,7 +25,7 @@
 /* Dopracowanie wspólne */
 .btn.pri svg.i .f,.cic svg.i .f{fill-opacity:.28}
 [data-game=pro] .card,[data-game=pro] ul.list:not(:has(.part)){box-shadow:0 1px 2px rgb(20 20 50/.04),0 6px 18px rgb(20 20 50/.035)}[data-game=pro][data-tone=dark] .card,[data-game=pro][data-tone=dark] ul.list:not(:has(.part)){box-shadow:inset 0 1px 0 rgb(255 255 255/.035)}
-[data-game=pro] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));box-shadow:inset 0 1px 0 rgb(255 255 255/.24),0 4px 12px color-mix(in srgb,var(--ac) 24%,transparent)}
+:where([data-game=pro]) .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 88%,#fff),var(--ac));box-shadow:inset 0 1px 0 rgb(255 255 255/.24),0 4px 12px color-mix(in srgb,var(--ac) 24%,transparent)}
 @media(max-width:350px){.wv input#w-v{font-size:42px}.iks{gap:12px 2px}.agt{width:42px}.food{padding-inline:11px}.cups .btn{font-size:15px}}
 
 .db{grid-auto-rows:max-content}[data-game=pro] ul.list>.tmr+.tmr::before{left:16px}.leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.leg{gap:4px 14px}.leg span i{margin:0!important}

@@ -7,6 +7,8 @@ final class Tests: XCTestCase {
     let app = XCUIApplication()
     var number = 0
 
+    override func setUp() { continueAfterFailure = true }
+
     func shot(_ name: String) {
         number += 1
         let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot(), quality: .medium)
@@ -18,91 +20,112 @@ final class Tests: XCTestCase {
     func note(_ text: String) { print("WYNIK| " + text) }
 
     @discardableResult
-    func allow(_ wait: TimeInterval) -> Bool {
-        for name in ["Allow Full Access", "Allow", "Zezwalaj na pełny dostęp", "Zezwalaj", "OK", "Open"] {
-            let button = board.buttons[name]
-            if button.waitForExistence(timeout: name == "Allow Full Access" ? wait : 0.5) { button.tap(); note("alert: " + name); return true }
-        }
+    func allow(_ wait: Double) -> Bool {
+        let end = Date().addingTimeInterval(wait)
+        repeat {
+            for name in ["Allow Full Access", "Allow", "Open", "OK"] {
+                let button = board.buttons[name]
+                if button.exists { button.tap(); note("alert: " + name); return true }
+            }
+            sleep(1)
+        } while Date() < end
+        note("brak alertu")
         return false
     }
 
     func log() -> String {
-        let item = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'LOG '")).firstMatch
-        return item.waitForExistence(timeout: 10) ? item.label : "BRAK LOGU"
+        let item = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'LOG '")).firstMatch
+        return item.exists ? item.label : "BRAK LOGU"
     }
 
-    func testAll() throws {
-        continueAfterFailure = true
+    func ready(_ wait: Double) {
+        let end = Date().addingTimeInterval(wait)
+        while Date() < end, !log().contains("GOTOWE") { sleep(3) }
+        note(log())
+    }
+
+    func banner(_ text: String, _ wait: Double) -> XCUIElement? {
+        let look = board.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'NotificationShortLookView' OR label CONTAINS %@", text)).firstMatch
+        return look.waitForExistence(timeout: wait) ? look : nil
+    }
+
+    func testNotif() {
+        app.launch()
+        allow(200)
+        ready(200)
+        XCUIDevice.shared.press(.home)
+        let water = banner("Test wody", 180)
+        note("baner wody: \(water != nil)")
+        shot("baner")
+        water?.press(forDuration: 1.8)
+        sleep(3)
+        shot("przyciski")
+        for name in ["+330 ml", "+750 ml", "Inna ilość", "Za 30 minut"] { note("\(name): \(board.buttons[name].exists)") }
+        if board.buttons["+330 ml"].exists { board.buttons["+330 ml"].tap() }
+        let task = banner("Test zadania", 200)
+        note("baner zadania: \(task != nil)")
+        task?.press(forDuration: 1.8)
+        sleep(3)
+        shot("zadanie")
+        note("Zrobione: \(board.buttons["Zrobione"].exists)")
+        if board.buttons["Zrobione"].exists { board.buttons["Zrobione"].tap() }
+        note("ponowienie po odhaczeniu: \(banner("Nie powinno", 110) != nil)")
+        app.activate()
+        sleep(12)
+        shot("powrot")
+        note(log())
+    }
+
+    func testCal() throws {
         let store = EKEventStore()
-        let ready = expectation(description: "kalendarz")
-        store.requestFullAccessToEvents { _, _ in ready.fulfill() }
-        allow(20)
-        wait(for: [ready], timeout: 60)
+        let done = expectation(description: "kalendarz")
+        store.requestFullAccessToEvents { _, _ in done.fulfill() }
+        allow(60)
+        wait(for: [done], timeout: 60)
         if let calendar = store.defaultCalendarForNewEvents {
             let event = EKEvent(eventStore: store)
             event.title = "Dentysta"; event.calendar = calendar; event.location = "Centrum"
             event.startDate = Date().addingTimeInterval(7200); event.endDate = Date().addingTimeInterval(9000)
             try store.save(event, span: .thisEvent)
-            note("wydarzenie testowe zapisane")
         }
         app.launch()
-        shot("start")
-        allow(40)
-        allow(25)
-        sleep(12)
-        allow(5)
-        shot("po-zgodach")
-        note(log())
-        XCUIDevice.shared.press(.home)
-        sleep(3)
-        shot("ekran-glowny")
-        // Woda z powiadomienia
-        let banner = board.otherElements.matching(NSPredicate(format: "label CONTAINS 'Test wody' OR label CONTAINS 'wodę'")).firstMatch
-        note("baner wody: \(banner.waitForExistence(timeout: 60))")
-        shot("baner")
-        if banner.exists {
-            banner.press(forDuration: 1.6)
-            sleep(2)
-            shot("przyciski")
-            let add = board.buttons["+330 ml"]
-            note("przycisk +330: \(add.waitForExistence(timeout: 5)), +750: \(board.buttons["+750 ml"].exists), inna: \(board.buttons["Inna ilość"].exists)")
-            if add.exists { add.tap() }
-        }
-        sleep(3)
-        let task = board.otherElements.matching(NSPredicate(format: "label CONTAINS 'Test zadania'")).firstMatch
-        note("baner zadania: \(task.waitForExistence(timeout: 70))")
-        if task.exists {
-            task.press(forDuration: 1.6)
-            sleep(2)
-            shot("zadanie")
-            let done = board.buttons["Zrobione"]
-            note("przycisk Zrobione: \(done.waitForExistence(timeout: 5))")
-            if done.exists { done.tap() }
-        }
-        let again = board.otherElements.matching(NSPredicate(format: "label CONTAINS 'Nie powinno'")).firstMatch
-        note("ponowienie po odhaczeniu przyszlo: \(again.waitForExistence(timeout: 30))")
-        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-        sleep(2)
-        XCUIDevice.shared.press(.home)
-        sleep(3)
-        shot("blokada")
-        let live = board.buttons.matching(NSPredicate(format: "label CONTAINS '250'")).firstMatch
-        note("przycisk na blokadzie: \(live.exists)")
-        if live.exists { live.tap(); sleep(3); shot("blokada-po") }
-        app.activate()
-        sleep(8)
-        shot("powrot")
-        note(log())
-        app.open(URL(string: "ogarniam://kcal?k=1840,5&b=120")!)
-        allow(4)
-        sleep(6)
-        shot("kalorie")
-        note(log())
+        allow(200)
+        allow(60)
+        ready(200)
+        shot("aplikacja")
+        store.reset()
         if let own = store.calendars(for: .event).first(where: { $0.title == "Ogarniam" }) {
             let list = store.events(matching: store.predicateForEvents(withStart: Date(), end: Date().addingTimeInterval(864_000), calendars: [own]))
-            note("kalendarz Ogarniam: \(list.map { "\($0.title ?? "") \($0.isAllDay)" })")
-        } else {
-            note("brak kalendarza Ogarniam")
-        }
+            note("kalendarz Ogarniam: \(list.map { "\($0.title ?? "") \($0.isAllDay) \($0.url?.absoluteString ?? "")" })")
+        } else { note("brak kalendarza Ogarniam") }
+        app.open(URL(string: "ogarniam://kcal?k=1840,5&b=120")!)
+        allow(8)
+        sleep(10)
+        shot("kalorie")
+        note(log())
+        XCUIDevice.shared.press(.home)
+        sleep(4)
+        shot("ekran-glowny")
+    }
+
+    func testLock() {
+        app.launch()
+        ready(240)
+        XCUIDevice.shared.press(.home)
+        sleep(4)
+        shot("wyspa")
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        sleep(4)
+        XCUIDevice.shared.press(.home)
+        sleep(5)
+        shot("blokada")
+        allow(3)
+        let live = board.buttons.matching(NSPredicate(format: "label CONTAINS '250'")).firstMatch
+        note("przycisk na blokadzie: \(live.waitForExistence(timeout: 10))")
+        if live.exists { live.tap(); sleep(6); shot("blokada-po") }
+        app.activate()
+        sleep(12)
+        shot("powrot")
+        note(log())
     }
 }
