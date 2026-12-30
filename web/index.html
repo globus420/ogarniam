@@ -2,7 +2,7 @@
 <html lang="pl" data-game="fiolet"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ogarniam dorosłość</title>
-<meta name="claude:search" content="Polska aplikacja lifestyle na telefon połączona z grą 3D: habit tracker, licznik wody, ograniczanie nałogów, opłaty, zakupy i glow up. Za zadania zdobywa się XP i monety, a żywa wyspa 3D rozkwita i rozbudowuje się dekoracjami ze sklepu. Ma trzynaście światów do wyboru, misje dzienne i tygodniowe, osiągnięcia, statystyki, wyzwania 30, 60 i 90 dni, minutnik skupienia Lock in, cele z małymi krokami, kalendarz, ważne daty i urodziny, licznik kalorii, treningi z Hevy, wydatki, notatki, podsumowania dnia, tygodnia, miesiąca i roku oraz zimowy sezon z Winter Pass.">
+<meta name="claude:search" content="Polska aplikacja lifestyle na telefon połączona z grą 3D: habit tracker, licznik wody, ograniczanie nałogów, opłaty, zakupy i rozwój. Za zadania zdobywa się XP i monety, a żywa wyspa 3D rozkwita i rozbudowuje się dekoracjami ze sklepu. Ma trzynaście światów do wyboru, misje dzienne i tygodniowe, osiągnięcia, statystyki, wyzwania 30, 60 i 90 dni, minutnik skupienia, cele z małymi krokami, kalendarz, ważne daty i urodziny, licznik kalorii, treningi z Hevy, wydatki, notatki, podsumowania dnia, tygodnia, miesiąca i roku oraz zimowy sezon z Winter Pass.">
 <meta name="theme-color" content="#5f2fc8">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,7 @@
 <section id="v-glow" hidden><div class="sheet"><div class="in"><div class="card" id="chal"></div>
  <div class="stack"><div class="sec"><h2>Cele</h2></div><form class="quick" data-add="goal"><input id="q-goal" aria-label="Nowy cel" placeholder="Co ma się zmienić?" maxlength="80" enterkeyhint="done"><button class="btn pri sq" aria-label="Dodaj cel" data-ic="plus"></button></form><div id="l-goal" class="stack"></div></div>
  <div id="gmini" hidden></div>
+ <div class="card" id="bodyc" hidden></div>
  <div class="card" id="lockin"></div>
  <div class="stack"><div class="sec"><h2>Statystyki</h2><button class="btn" data-act="stats" style="min-height:44px">Więcej</button></div><div class="card" id="mstats"></div></div>
  <div class="stack"><div class="sec"><h2>Dołóż do codziennej listy</h2></div><div class="chips" id="c-habit"></div></div>
@@ -50,8 +51,9 @@
 <div id="flakes" aria-hidden="true"></div>
 </main>
 <button id="fab" data-act="quick" aria-label="Szybkie dodawanie" data-ic="plus" hidden></button>
+<button id="wlive" data-act="wo" aria-label="Wróć do treningu" hidden></button>
 <nav aria-label="Zakładki" id="nav"></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh" id="dh"><h2 id="dt"></h2><button class="ghost" data-act="close" aria-label="Zamknij" data-ic="close"></button></div><div class="db" id="db"></div></dialog>
-<script src="js/engine.js"></script><script src="js/models.js"></script><script src="js/world.js"></script><script src="js/winter.js"></script><script src="js/native.js"></script><script src="js/ui.js"></script><script src="js/quit.js"></script><script src="js/season.js"></script><script src="js/plan.js"></script><script src="js/life.js"></script><script src="js/app.js"></script>
-</body></html>
+<script src="js/engine.js"></script><script src="js/models.js"></script><script src="js/world.js"></script><script src="js/winter.js"></script><script src="js/native.js"></script><script src="js/ui.js"></script><script src="js/quit.js"></script><script src="js/season.js"></script><script src="js/plan.js"></script><script src="js/photos.js"></script><script src="js/pics.js"></script><script src="js/life.js"></script><script src="js/gym.js"></script><script src="js/food.js"></script><script src="js/body.js"></script><script src="js/recipes.js"></script><script src="js/app.js"></script>
+<script src="js/tour.js"></script></body></html>

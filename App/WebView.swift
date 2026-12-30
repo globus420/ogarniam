@@ -48,6 +48,7 @@ final class LocalFiles: NSObject, WKURLSchemeHandler {
         case "json": return "application/json"
         case "woff2": return "font/woff2"
         case "png": return "image/png"
+        case "jpg": return "image/jpeg"
         case "svg": return "image/svg+xml"
         default: return "application/octet-stream"
         }
