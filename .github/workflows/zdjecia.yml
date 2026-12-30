@@ -1,0 +1,21 @@
+name: Zdjecia jedzenia
+on:
+  push:
+    branches: [test-symulator]
+    paths: ['dane/photos.py', 'dane/wybor.json', '.github/workflows/zdjecia.yml']
+permissions:
+  contents: write
+jobs:
+  zdjecia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set +e
+          pip install -q pillow
+          M=szukaj; [ -f dane/wybor.json ] && M=zapisz
+          python3 dane/photos.py $M dane/zdjecia > dane/log-zdjecia.txt 2>&1; echo "kod $? $M" >> dane/log-zdjecia.txt; tail -5 dane/log-zdjecia.txt
+          git config user.name test; git config user.email test@example.com
+          git add -f dane/zdjecia dane/log-zdjecia.txt; git commit -qm "zdjecia $M [skip ci]"
+          for i in 1 2 3 4 5 6; do git push -q origin HEAD:test-symulator && break; sleep 4; git fetch -q origin test-symulator; git rebase -q FETCH_HEAD || git rebase --abort; done

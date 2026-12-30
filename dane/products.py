@@ -3,7 +3,7 @@
 Pobiera oficjalny eksport CSV, wybiera produkty sprzedawane w Polsce i zapisuje web/js/products.js."""
 import csv, gzip, html, io, re, sys, unicodedata, urllib.request, collections
 URL = 'https://static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz'
-MAX = 9000
+MAX = 30000
 OWN = {
  'B': ['mleczna dolina', 'go active', 'go vege', 'vitanella', 'kraina wedlin', 'marinero', 'plony natury', 'nasza spizarnia', 'kraina mies', 'magnetic', 'polaris', 'gustobello', 'donatello', 'madero', 'miami', 'top chips'],
  'L': ['pilos', 'milbona', 'combino', 'pikok', 'italiamo', 'crownfield', 'kania', 'freeway', 'solevita', 'vemondo', 'golden sun', 'belbake', 'nixe', 'fin carre', 'snack day', 'alesto', 'vitasia', 'eridanous', 'saguaro', 'trattoria alfredo', 'harvest basket', 'sondey', 'tastino', 'maribel', 'baresa', 'chef select', 'mcennedy', 'el tequito', 'way to go', 'j. d. gross', 'j.d. gross', 'gelatelli', 'simply v', 'grafschafter', 'lord nelson', 'dulano', 'fruvita', 'ryski'],
