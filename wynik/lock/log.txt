@@ -1,0 +1,25 @@
+Xcode 26.6
+Build version 17F113
+budowanie: 0
+g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogFoodIntent']
+/PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
+proba 1 nie ruszyla
+test: 0
+Test Case '-[OgarniamUITests.Tests testLock]' started.
+WYNIK| LOG poziom 2 3.3.0 lock ## blokada {"ok":true} ## silownia false ## kcal 0 kcal ## GOTOWE
+WYNIK| alert: Allow
+WYNIK| przycisk na blokadzie: true
+WYNIK| LOG poziom 2 3.3.0 lock ## blokada {"ok":true} ## silownia false ## kcal 0 kcal ## GOTOWE ## woda 0,25 l / 1,5 l
+Test Case '-[OgarniamUITests.Tests testLock]' passed (255.587 seconds).
+Test Suite 'Selected tests' passed at 2026-12-30 12:09:28.473.
+	 Executed 1 test, with 0 failures (0 unexpected) in 255.587 (255.611) seconds
+2026-12-30 12:09:36.841 xcodebuild[23857:75576] [MT] IDETestOperationsObserverDebug: 278.091 elapsed -- Testing started completed.
+2026-12-30 12:09:36.842 xcodebuild[23857:75576] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 12:09:36.842 xcodebuild[23857:75576] [MT] IDETestOperationsObserverDebug: 278.091 sec, +278.091 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
