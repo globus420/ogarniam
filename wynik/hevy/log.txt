@@ -4,21 +4,34 @@ Build version 17F113
 budowanie: 0
 g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogBurnedIntent', 'LogFoodIntent']
 /PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
-test: 65
+proba 1 nie ruszyla
+test: 0
 Test Case '-[OgarniamUITests.Tests testHevy]' started.
 WYNIK| okienko: true
-/Users/runner/work/ogarniam/ogarniam/UITests/Tests.swift:134: error: -[OgarniamUITests.Tests testHevy] : Failed to get matching snapshot: Timed out while evaluating UI query.
-Test Case '-[OgarniamUITests.Tests testHevy]' failed (509.117 seconds).
-2026-12-30 19:59:30.553 xcodebuild[8552:32476] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
-2026-12-30 19:59:30.553 xcodebuild[8552:32476] [MT] IDETestOperationsObserverDebug: 844.820 sec, +844.818 sec -- end
+WYNIK| alert: Continue
+WYNIK| alert 2: Continue
+WYNIK| LOG poziom 3 3.3.0 hevy ## silownia false ## kcal 0 kcal ## app {"ok":true} ## login {"ok":true,"user":"test_user"} ## treningi {"ok":true,"n":["m1","m2"]} ## szukanie {"ok":true,"n":24,"p":["Skyr pitny naturalny","Skyr pitny naturalny","Piątnica",64,360]} ## kod {"ok":false,"p":"SyntaxError: JSON Parse error: Unexpected identifier \"undefined\""} ## skaner {"err":"none","ok":false} ## drugi raz {"ok":true,"n":1} ## po wylogowaniu {"ok":false,"err":"none"} ## PONOWNIE ## drugie logowanie {"user":"test_user","ok":true} ## GOTOWE
+WYNIK| port po logowaniu: bez odpowiedzi -1004
+Test Case '-[OgarniamUITests.Tests testHevy]' passed (272.454 seconds).
+Test Suite 'Selected tests' passed at 2026-12-30 20:03:34.494.
+	 Executed 1 test, with 0 failures (0 unexpected) in 272.454 (272.499) seconds
+2026-12-30 20:03:36.522 xcodebuild[28564:89320] [MT] IDETestOperationsObserverDebug: 292.746 elapsed -- Testing started completed.
+2026-12-30 20:03:36.522 xcodebuild[28564:89320] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 20:03:36.522 xcodebuild[28564:89320] [MT] IDETestOperationsObserverDebug: 292.746 sec, +292.746 sec -- end
 
 Test session results, code coverage, and logs:
 	/tmp/r.xcresult
 
-Failing tests:
-	Tests.testHevy()
-
-** TEST EXECUTE FAILED **
+** TEST EXECUTE SUCCEEDED **
 
 Testing started
 == serwer
+GET /oauth/authorize ['client_id', 'redirect_uri', 'state'] 
+POST /api/token ['client_id', 'client_secret', 'code', 'grant_type'] authorization_code application/x-www-form-urlencoded
+GET /v1/workouts ['page', 'pageSize'] Bearer A1
+POST /api/token ['client_id', 'client_secret', 'grant_type', 'refresh_token'] refresh_token application/x-www-form-urlencoded
+GET /v1/workouts ['page', 'pageSize'] Bearer A2
+GET /v1/workouts ['page', 'pageSize'] Bearer A2
+GET /v1/workouts ['page', 'pageSize'] Bearer A2
+GET /oauth/authorize ['client_id', 'redirect_uri', 'state'] 
+POST /api/token ['client_id', 'client_secret', 'code', 'grant_type'] authorization_code application/x-www-form-urlencoded
