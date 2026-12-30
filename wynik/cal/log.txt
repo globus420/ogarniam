@@ -1,0 +1,27 @@
+Xcode 26.6
+Build version 17F113
+budowanie: 0
+g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogFoodIntent']
+/PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
+test: 0
+Test Case '-[OgarniamUITests.Tests testCal]' started.
+WYNIK| alert: Allow Full Access
+WYNIK| alert: OK
+WYNIK| alert: Allow Full Access
+WYNIK| LOG poziom 2 3.3.0 cal ## silownia false ## kcal 0 kcal ## ikona null ## kalendarz {"ok":true,"ev":[["Dentysta",false,"#0088ff",true,"Centrum"]],"bd":[{"d":"2027-01-20","n":"Kate Bell ma 49. urodziny"},{"n":"David Taylor ma 29. urodziny","d":"2027-06-15"},{"n":"John Appleseed ma 47. urodziny","d":"2027-06-22"},{"n":"Anna Haro ma 42. urodziny","d":"2027-08-29"}],"cals":["Kalendarz"]} ## hevy {"err":"none","ok":false} ## drugi odczyt ["Kalendarz"] 1 ## GOTOWE
+WYNIK| kalendarz Ogarniam: ["Czynsz, 1200 zł true ogarniam://wpis?i=a&d=2027-01-01&m=-1", "Wizyta false ogarniam://wpis?i=b&d=2027-01-01&m=870"]
+WYNIK| brak alertu
+WYNIK| LOG poziom 2 3.3.0 cal ## silownia false ## kcal 1841 kcal ## ikona {"ok":true}
+Test Case '-[OgarniamUITests.Tests testCal]' passed (393.720 seconds).
+Test Suite 'Selected tests' passed at 2026-12-30 11:38:38.506.
+	 Executed 1 test, with 0 failures (0 unexpected) in 393.720 (393.771) seconds
+2026-12-30 11:38:40.483 xcodebuild[7165:31792] [MT] IDETestOperationsObserverDebug: 599.923 elapsed -- Testing started completed.
+2026-12-30 11:38:40.483 xcodebuild[7165:31792] [MT] IDETestOperationsObserverDebug: 0.009 sec, +0.009 sec -- start
+2026-12-30 11:38:40.484 xcodebuild[7165:31792] [MT] IDETestOperationsObserverDebug: 599.923 sec, +599.914 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
