@@ -1,0 +1,106 @@
+Xcode 26.6
+Build version 17F113
+budowanie: 0
+__preview.dylib
+_CodeSignature
+AppIcon60x60@2x.png
+AppIcon76x76@2x~ipad.png
+Assets.car
+Info.plist
+Metadata.appintents
+og-alarm.wav
+og-kropla.wav
+og-krysztal.wav
+og-marimba.wav
+og-oddech.wav
+og-puls.wav
+og-znak.wav
+Ogarniam
+Ogarniam.debug.dylib
+PkgInfo
+PlugIns
+web
+g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogFoodIntent']
+/PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
+  "BGTaskSchedulerPermittedIdentifiers" => [
+    0 => "pl.ogarniam.refresh"
+  ]
+  "BuildMachineOSBuild" => "25G342"
+  "CADisableMinimumFrameDurationOnPhone" => true
+  "CFBundleDevelopmentRegion" => "pl"
+  "CFBundleDisplayName" => "Ogarniam"
+  "CFBundleExecutable" => "Ogarniam"
+  "CFBundleIcons" => {
+    "CFBundleAlternateIcons" => {
+      "IkonaJasna" => {
+        "CFBundleIconName" => "IkonaJasna"
+      }
+      "IkonaMieta" => {
+        "CFBundleIconName" => "IkonaMieta"
+      }
+      "IkonaNoc" => {
+        "CFBundleIconName" => "IkonaNoc"
+      }
+      "IkonaWyspa" => {
+        "CFBundleIconName" => "IkonaWyspa"
+      }
+      "IkonaZima" => {
+        "CFBundleIconName" => "IkonaZima"
+      }
+      "IkonaZloto" => {
+        "CFBundleIconName" => "IkonaZloto"
+      }
+    }
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+    }
+  }
+  "CFBundleIdentifier" => "pl.ogarniam.app"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "pl"
+  ]
+  "CFBundleName" => "Ogarniam"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "3.3.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleURLName" => "pl.ogarniam.app"
+      "CFBundleURLSchemes" => [
+        0 => "ogarniam"
+test: 65
+Test Case '-[OgarniamUITests.Tests testAll]' started.
+WYNIK| alert: Allow Full Access
+WYNIK| wydarzenie testowe zapisane
+WYNIK| LOG poziom 2 wersja 3.3.0 ikona
+WYNIK| baner wody: false
+WYNIK| baner zadania: false
+WYNIK| ponowienie po odhaczeniu przyszlo: false
+/Users/runner/work/ogarniam/ogarniam/UITests/Tests.swift:12: error: -[OgarniamUITests.Tests testAll] : Failed to get screenshot: Timed out while requesting screenshot.
+Test Case '-[OgarniamUITests.Tests testAll]' failed (793.682 seconds).
+2026-12-30 10:38:54.175 xcodebuild[6040:27343] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 10:38:54.175 xcodebuild[6040:27343] [MT] IDETestOperationsObserverDebug: 1087.535 sec, +1087.535 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+Failing tests:
+	Tests.testAll()
+
+** TEST EXECUTE FAILED **
+
+Testing started
