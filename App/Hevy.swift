@@ -254,25 +254,29 @@ final class Hevy: NSObject, URLSessionTaskDelegate, ASWebAuthenticationPresentat
     }
 }
 
-/// Odbiera jeden powrot z logowania pod adresem 127.0.0.1:8765. Dziala tylko w trakcie logowania.
-private final class CodeCatcher {
+/// Odbiera jeden powrot z logowania pod adresem dostepnym wylacznie z tego telefonu. Dziala tylko w trakcie logowania.
+final class CodeCatcher {
     enum Result { case ready, code(String), denied, failed }
 
     private let state: String
+    private let port: UInt16
+    private let home: String
     private let done: (Result) -> Void
     private var listener: NWListener?
     private var links: [NWConnection] = []
     private(set) var caught = false
 
-    init(state: String, done: @escaping (Result) -> Void) {
+    init(state: String, port: UInt16 = 8765, home: String = "hevy", done: @escaping (Result) -> Void) {
         self.state = state
+        self.port = port
+        self.home = home
         self.done = done
     }
 
     func start() {
         let settings = NWParameters.tcp
         settings.allowLocalEndpointReuse = true
-        settings.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: 8765)
+        settings.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: NWEndpoint.Port(rawValue: port) ?? 8765)
         guard let listener = try? NWListener(using: settings) else { return done(.failed) }
         self.listener = listener
         listener.stateUpdateHandler = { [weak self] status in
@@ -319,7 +323,7 @@ private final class CodeCatcher {
         guard !caught, item("state") == state else { return send(link, "400 Bad Request", "") }
         // Przekierowanie na adres aplikacji zamyka okno logowania
         caught = true
-        send(link, "302 Found", "Location: ogarniam://hevy\r\n")
+        send(link, "302 Found", "Location: ogarniam://\(home)\r\n")
         if let code = item("code"), !code.isEmpty { done(.code(code)) } else { done(.denied) }
     }
 

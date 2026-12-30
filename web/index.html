@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#5f2fc8">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/winter.css"><link rel="stylesheet" href="css/life.css">
+<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/winter.css"><link rel="stylesheet" href="css/life.css"><link rel="stylesheet" href="css/mini.css">
 </head><body data-tab="dzis">
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 1024 1024" width="116" height="116"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9a7bff"/><stop offset=".5" stop-color="#6a45f0"/><stop offset="1" stop-color="#3c1bb8"/></linearGradient></defs><rect width="1024" height="1024" rx="230" fill="url(#sg)"/><g transform="translate(512 512) scale(1.12) translate(-533 -517)" fill="none" stroke="#fff" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"><path class="s1" pathLength="100" d="M779.3 501.3A268 268 0 1 1 594.8 265.1"/><path class="s2" pathLength="100" d="M392 516L498 622L786 292"/></g></svg></div>
 <div id="stage"><canvas id="gl" role="img" aria-label="Wyspa 3D"></canvas></div>
@@ -15,31 +15,36 @@
 <section id="v-dzis"><div class="datebar"><div class="pill"><button id="prev" aria-label="Poprzedni dzień"></button><h1 id="date"></h1><button id="next" aria-label="Następny dzień"></button></div></div>
  <div class="sheet"><div class="in">
   <div id="week" class="week"></div>
-  <div class="tools"><button data-act="cal"><span data-ic="cal"></span>Kalendarz</button><button data-act="review"><span data-ic="chart"></span>Przegląd</button><button data-act="search"><span data-ic="search"></span>Szukaj</button></div>
   <p id="state" class="mut" role="status" style="text-align:center">Wczytuję dane…</p>
-  <div class="card water" id="water"><div class="vessel" aria-hidden="true"><div class="lv2" id="fill"><svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 12V6Q25-3 50 6T100 6 150 6 200 6 250 6 300 6 350 6 400 6V12Z"/></svg></div></div>
+  <div class="card water" id="water"><button id="petb" data-act="pet" aria-label="Kropek i woda"></button>
    <div><p id="ml" class="num"></p><p id="nudge" class="mut" style="margin-top:6px"></p></div>
    <div class="cups" id="cups"></div></div>
-  <div id="food" hidden></div>
   <div id="intro" hidden></div>
-  <div id="nyb" class="stack" hidden></div>
-  <div id="plan" hidden></div>
   <div id="soon"></div>
-  <div id="qmini"></div>
+  <div id="plan" hidden></div>
   <div><div class="sec" style="margin-top:4px"><h2>Do ogarnięcia</h2><span id="cnt" class="mut num"></span></div><div class="bar" style="margin-top:14px"><i id="pbar" style="width:0"></i></div></div>
   <ul class="list" id="l-habit"></ul>
   <form class="quick" data-add="habit"><input id="q-habit" aria-label="Nowe zadanie" placeholder="Dodaj na ten dzień" maxlength="80" enterkeyhint="done"><button class="btn pri sq" aria-label="Dodaj zadanie" data-ic="plus"></button></form>
-  <div class="row three"><button class="btn grow" data-act="newhabit">Stały nawyk</button><button class="btn grow" data-act="order">Kolejność</button><button class="btn grow" data-act="water">Cel wody</button></div>
-  <div id="season" class="stack" hidden></div>
-  <div id="hints" hidden></div>
-  <div id="mini"></div>
+  <div class="row three"><button class="btn grow" data-act="newhabit">Stały nawyk</button><button class="btn grow" data-act="order">Kolejność</button></div>
+  <div id="food" hidden></div>
+  <button id="mob" data-act="mo" aria-expanded="false" aria-controls="mo"><span>Więcej na dziś</span><span data-ic="right"></span></button>
+  <div id="mo" class="stack" hidden>
+   <div class="tools"><button data-act="cal"><span data-ic="cal"></span>Kalendarz</button><button data-act="review"><span data-ic="chart"></span>Przegląd</button><button data-act="search"><span data-ic="search"></span>Szukaj</button></div>
+   <div id="qmini"></div>
+   <div id="nyb" class="stack" hidden></div>
+   <div id="season" class="stack" hidden></div>
+   <div id="hints" hidden></div>
+   <div id="mini"></div>
+  </div>
  </div></div></section>
-<section id="v-nalogi" hidden><div class="sheet"><div class="in" id="qpage"></div></div></section>
-<section id="v-oplaty" hidden><div class="sheet"><div class="in"><div class="seg" role="tablist" id="seg-oplaty"></div><div class="card" id="billsum"></div><div id="l-bill" class="stack"></div><button class="btn pri full" data-act="newbill">Dodaj opłatę</button><div class="chips" id="c-bill"></div></div></div></section>
-<section id="v-zakupy" hidden><div class="sheet"><div class="in"><div class="seg" role="tablist" id="seg-zakupy"></div><div class="card" id="shopsum"></div><form class="quick" data-add="shop"><input id="q-shop" aria-label="Produkt" placeholder="Np. mleko 2 szt." maxlength="80" enterkeyhint="done"><button class="btn pri sq" aria-label="Dodaj produkt" data-ic="plus"></button></form><div class="chips" id="c-shop"></div><ul class="list" id="l-shop"></ul><button class="btn full" data-act="clear" id="clear">Usuń kupione</button></div></div></section>
-<section id="v-wydatki" hidden><div class="sheet"><div class="in"><div class="seg" role="tablist" id="seg-wydatki"></div><div id="p-exp" class="stack"></div></div></div></section>
-<section id="v-notatki" hidden><div class="sheet"><div class="in"><div class="seg" role="tablist" id="seg-notatki"></div><div id="p-note" class="stack"></div></div></div></section>
-<section id="v-glow" hidden><div class="sheet"><div class="in"><div class="card" id="chal"></div>
+<section id="v-zdrowie" hidden><div class="sheet"><h1 class="mt">Zdrowie</h1><div class="in" id="p-hl"></div></div></section>
+<section id="v-wiecej" hidden><div class="sheet"><h1 class="mt">Więcej</h1><div class="in" id="p-mr"></div></div></section>
+<section id="v-nalogi" hidden><div class="sheet"><h1 class="mt">Nałogi</h1><div class="in" id="qpage"></div></div></section>
+<section id="v-oplaty" hidden><div class="sheet"><h1 class="mt">Listy</h1><div class="in"><div class="seg" role="tablist" id="seg-oplaty"></div><div class="card" id="billsum"></div><div id="l-bill" class="stack"></div><button class="btn pri full" data-act="newbill">Dodaj opłatę</button><div class="chips" id="c-bill"></div></div></div></section>
+<section id="v-zakupy" hidden><div class="sheet"><h1 class="mt">Listy</h1><div class="in"><div class="seg" role="tablist" id="seg-zakupy"></div><div class="card" id="shopsum"></div><form class="quick" data-add="shop"><input id="q-shop" aria-label="Produkt" placeholder="Produkt albo link do przepisu" maxlength="600" enterkeyhint="done"><button class="btn pri sq" aria-label="Dodaj produkt" data-ic="plus"></button></form><button class="btn full" data-act="shoprc"><span data-ic="fork"></span>Dodaj składniki z przepisu</button><ul class="list" id="l-shop"></ul><button class="btn full" data-act="clear" id="clear">Usuń kupione</button><div class="chips" id="c-shop"></div></div></div></section>
+<section id="v-wydatki" hidden><div class="sheet"><h1 class="mt">Listy</h1><div class="in"><div class="seg" role="tablist" id="seg-wydatki"></div><div id="p-exp" class="stack"></div></div></div></section>
+<section id="v-notatki" hidden><div class="sheet"><h1 class="mt">Listy</h1><div class="in"><div class="seg" role="tablist" id="seg-notatki"></div><div id="p-note" class="stack"></div></div></div></section>
+<section id="v-glow" hidden><div class="sheet"><h1 class="mt">Cele</h1><div class="in"><div class="card" id="chal"></div>
  <div class="stack"><div class="sec"><h2>Cele</h2></div><form class="quick" data-add="goal"><input id="q-goal" aria-label="Nowy cel" placeholder="Co ma się zmienić?" maxlength="80" enterkeyhint="done"><button class="btn pri sq" aria-label="Dodaj cel" data-ic="plus"></button></form><div id="l-goal" class="stack"></div></div>
  <div id="gmini" hidden></div>
  <div class="card" id="aic" hidden></div>
@@ -53,8 +58,8 @@
 </main>
 <button id="fab" data-act="quick" aria-label="Szybkie dodawanie" data-ic="plus" hidden></button>
 <button id="wlive" data-act="wo" aria-label="Wróć do treningu" hidden></button>
-<nav aria-label="Zakładki" id="nav"></nav>
+<nav aria-label="Zakładki" id="nav"><i id="lens" aria-hidden="true"></i><div id="navb"></div></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-labelledby="dt"><div class="dh" id="dh"><h2 id="dt"></h2><button class="ghost" data-act="close" aria-label="Zamknij" data-ic="close"></button></div><div class="db" id="db"></div></dialog>
-<script src="js/engine.js"></script><script src="js/models.js"></script><script src="js/world.js"></script><script src="js/winter.js"></script><script src="js/native.js"></script><script src="js/ui.js"></script><script src="js/quit.js"></script><script src="js/season.js"></script><script src="js/plan.js"></script><script src="js/photos.js"></script><script src="js/pics.js"></script><script src="js/life.js"></script><script src="js/gym.js"></script><script src="js/food.js"></script><script src="js/body.js"></script><script src="js/recipes.js"></script><script src="js/ai.js"></script><script src="js/link.js"></script><script src="js/app.js"></script>
+<script src="js/engine.js"></script><script src="js/models.js"></script><script src="js/world.js"></script><script src="js/winter.js"></script><script src="js/native.js"></script><script src="js/ui.js"></script><script src="js/quit.js"></script><script src="js/season.js"></script><script src="js/plan.js"></script><script src="js/photos.js"></script><script src="js/pics.js"></script><script src="js/life.js"></script><script src="js/gym.js"></script><script src="js/food.js"></script><script src="js/body.js"></script><script src="js/recipes.js"></script><script src="js/ai.js"></script><script src="js/link.js"></script><script src="js/mini.js"></script><script src="js/app.js"></script>
 </body></html>

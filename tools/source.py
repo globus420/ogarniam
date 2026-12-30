@@ -6,8 +6,8 @@ repo = os.environ.get('GITHUB_REPOSITORY', 'globus420/ogarniam')
 data = open(ipa, 'rb').read()
 raw = f'https://raw.githubusercontent.com/{repo}/main'
 icon = raw + '/logo.png'
-text = 'Lista dnia, woda, przypomnienia, urodziny, opłaty, treningi i nałogi połączone z grą 3D. Dane zostają w telefonie.'
-kal = 'Aby pokazać Twoje wydarzenia i urodziny na ekranie Dziś i przypomnieć o nich. Dane zostają w telefonie.'
+text = 'Lista dnia, woda, przypomnienia, urodziny, opłaty, treningi, przepisy i nałogi. Prosty wygląd Minimal albo gra 3D. Dane zostają w telefonie.'
+kal = 'Aby zapisać w Kalendarzu urodziny z aplikacji i pokazać Twoje wydarzenia na ekranie Dziś. Dane zostają w telefonie.'
 json.dump({
     'name': 'Ogarniam', 'identifier': 'pl.ogarniam.source',
     'sourceURL': f'https://github.com/{repo}/releases/latest/download/apps.json',
@@ -18,10 +18,10 @@ json.dump({
         'versions': [{
             'version': version, 'buildVersion': os.environ.get('GITHUB_RUN_NUMBER', '1'),
             'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-            'localizedDescription': '23 tysiące produktów z polskich sklepów, 141 przepisów i przepis z linku, rozmowa z AI, skaner kodów, waga i wzrost, zapis treningów i logowanie przez Hevy bez PRO.',
+            'localizedDescription': 'Widżet z Kropkiem, który rośnie od wypitej wody, urodziny w Kalendarzu co rok, wygląd Minimal, składniki z linku na listę zakupów i AI podłączane jednym przyciskiem.',
             'downloadURL': f'https://github.com/{repo}/releases/download/v{version}/Ogarniam.ipa',
             'size': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'minOSVersion': '16.2'}],
-        'appPermissions': {'entitlements': [], 'privacy': {
+        'appPermissions': {'entitlements': ['com.apple.security.application-groups'], 'privacy': {
             'NSCalendarsFullAccessUsageDescription': kal, 'NSCalendarsUsageDescription': kal,
             'NSCameraUsageDescription': 'Aby zeskanować kod kreskowy produktu i odczytać jego kalorie. Zdjęcia nie są zapisywane.'}}
     }], 'news': []}, sys.stdout, ensure_ascii=False, indent=1)

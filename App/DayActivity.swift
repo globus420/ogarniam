@@ -7,6 +7,7 @@ enum DayActivity {
     private static let store = UserDefaults.standard
 
     static func show(_ state: DayAttributes.ContentState, day: String, done: @escaping ([String: Any]) -> Void) {
+        DayLive.remember(state)
         let answer: ([String: Any]) -> Void = { result in DispatchQueue.main.async { done(result) } }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return answer(["ok": false, "off": true]) }
         let midnight = Calendar.current.startOfDay(for: Date().addingTimeInterval(86_400))
@@ -33,6 +34,7 @@ enum DayActivity {
     }
 
     static func end() {
+        DayLive.remember(nil)
         Task { await stop() }
     }
 

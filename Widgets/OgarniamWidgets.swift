@@ -5,6 +5,7 @@ import WidgetKit
 @main
 struct OgarniamWidgets: WidgetBundle {
     var body: some Widget {
+        PetWidget()
         TimerLiveActivity()
         DayLiveActivity()
     }
@@ -99,6 +100,10 @@ struct DayLiveActivity: Widget {
         total > 0 ? min(1, Double(value) / Double(total)) : 0
     }
 
+    private func pet(_ s: DayAttributes.ContentState) -> PetMood {
+        WaterState(day: "", water: s.water, goal: s.goal, cups: [], streak: 0, name: "", skin: 0).mood(at: Date())
+    }
+
     @ViewBuilder
     private func drink(_ state: DayAttributes.ContentState) -> some View {
         if #available(iOS 17.0, *) {
@@ -131,8 +136,7 @@ struct DayLiveActivity: Widget {
             let s = context.state
             VStack(spacing: 13) {
                 HStack(spacing: 10) {
-                    Image(systemName: s.done == s.all && s.all > 0 ? "checkmark.seal.fill" : "checkmark.circle.fill")
-                        .font(.title3).foregroundStyle(violet)
+                    PetView(mood: context.isStale ? .asleep : pet(s), level: part(s.water, s.goal)).frame(width: 46, height: 46)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(context.isStale ? "Nowy dzień" : (s.done == s.all ? "Lista zrobiona" : "Teraz")).font(.caption).foregroundStyle(.white.opacity(0.65))
                         Text(context.isStale ? "Otwórz aplikację, aby zacząć" : s.next).font(.headline).lineLimit(1)

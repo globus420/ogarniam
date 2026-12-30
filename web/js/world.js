@@ -171,7 +171,7 @@ function compose(t,dt,E){const it=[],P=[];const add=(mesh,Mx,o)=>mesh&&it.push({
 let chestA=0,stageV=[],FLYFISH=null;
 function petStep(dt,slot){const p=pets[slot]||(pets[slot]={x:hero.x-.6-.2*(slot%3),z:hero.z+.5,a:0,w:0}),q=Object.keys(pets).indexOf(String(slot)),ox=[-.35,.45,-.1,.7][q%4],oz=[0,.12,-.5,-.35][q%4],dx=hero.x-Math.sin(hero.a)*.55+ox-p.x,dz=hero.z-Math.cos(hero.a)*.55+oz-p.z,d=Math.hypot(dx,dz);if(d>.45||p.w>.5&&d>.15){const v=Math.min(d,dt*(d>1.5?1.6:.85));p.x+=dx/d*v;p.z+=dz/d*v;turn(p,Math.atan2(dx,dz),dt);p.w=1}else{p.w=0;turn(p,cam?cam.y:0,dt*.5)}return p}
 let boost=0,woke=performance.now();const kick=(s=1.6)=>{woke=performance.now();boost=Math.max(boost,woke+s*1000);dirty=true};
-function loop(now){if(!running)return;requestAnimationFrame(loop);if(document.hidden||!ok||now-woke>120000)return;/* po 2 minutach bez dotyku scena zasypia */const low=S.quality==='low',busy=now<boost||drag;const gap=busy?(low?30:0):low?48:31;if(now-last<gap-3||Eng.busy())return;let dt=Math.min(.06,(now-last)/1000||.016);const raw=now-last;last=now;if(rm&&!dirty&&!busy)return;dirty=false;
+function loop(now){if(!running)return;requestAnimationFrame(loop);if(document.hidden||!ok||now-woke>(S.quality==='low'?8000:25000))return;/* po 25 sekundach bez dotyku scena zasypia */const low=S.quality==='low',busy=now<boost||drag;const gap=busy?(low?30:0):low?64:41;if(now-last<gap-3||Eng.busy())return;let dt=Math.min(.06,(now-last)/1000||.016);const raw=now-last;last=now;if(rm&&!dirty&&!busy)return;dirty=false;
  // jakość dopasowuje się do telefonu
  if(busy&&raw<1500){ft=ft*.93+Math.min(raw,150)*.07;if(ft>27&&scale>1.1&&S.quality!=='max'&&(frames+=raw>70?6:1)>40){scale=Math.max(1.1,scale-(raw>70?.5:.25));frames=0;ft=16}}
  draw(now,dt)}
