@@ -37,6 +37,7 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         NSSupportsLiveActivities: true
         NSCalendarsFullAccessUsageDescription: Aby pokazać Twoje wydarzenia i urodziny na ekranie Dziś i przypomnieć o nich. Dane zostają w telefonie.
+        NSCameraUsageDescription: Aby zeskanować kod kreskowy produktu i odczytać jego kalorie. Zdjęcia nie są zapisywane.
         NSCalendarsUsageDescription: Aby pokazać Twoje wydarzenia i urodziny na ekranie Dziś i przypomnieć o nich. Dane zostają w telefonie.
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [pl.ogarniam.refresh]

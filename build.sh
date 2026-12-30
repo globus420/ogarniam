@@ -26,7 +26,7 @@ if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Rele
   exit 1
 fi
 APP="out/Release-iphoneos/Ogarniam.app"
-for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/js/life.js web/js/gym.js web/css/winter.css web/css/life.css web/img/i-noc.png og-znak.wav og-kropla.wav og-puls.wav Metadata.appintents Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
+for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/js/life.js web/js/gym.js web/js/food.js web/css/winter.css web/css/life.css web/img/i-noc.png og-znak.wav og-kropla.wav og-puls.wav Metadata.appintents Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
   [ -e "$APP/$f" ] || { say "### Brakuje pliku $f w gotowej aplikacji."; exit 1; }
 done
 rm -rf Payload Ogarniam.ipa

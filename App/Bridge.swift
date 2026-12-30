@@ -182,6 +182,13 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             CalendarSync.wipe()
         case "hevyKey":
             if msg.k == 1 { openHevy() } else { askForHevyKey() }
+        case "food":
+            Food.find(msg.name ?? "") { self.reply("food", $0) }
+        case "foodCode":
+            Food.code(msg.name ?? "") { self.reply("foodCode", $0) }
+        case "scan":
+            guard let screen = top() else { return reply("scan", ["ok": false]) }
+            Scanner.open(on: screen) { self.reply("scan", $0) }
         case "hevyApp":
             guard let screen = top() else { return reply("hevyApp", ["ok": false]) }
             Hevy.shared.askForClient(on: screen) { self.reply("hevyApp", $0) }

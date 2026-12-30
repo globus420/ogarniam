@@ -18,9 +18,10 @@ json.dump({
         'versions': [{
             'version': version, 'buildVersion': os.environ.get('GITHUB_RUN_NUMBER', '1'),
             'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-            'localizedDescription': 'Logowanie przez Hevy bez PRO, zapis treningów w aplikacji i spalone kalorie.',
+            'localizedDescription': 'Logowanie przez Hevy bez PRO, baza kalorii ze skanerem kodów, zapis treningów i spalone kalorie.',
             'downloadURL': f'https://github.com/{repo}/releases/download/v{version}/Ogarniam.ipa',
             'size': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'minOSVersion': '16.2'}],
         'appPermissions': {'entitlements': [], 'privacy': {
-            'NSCalendarsFullAccessUsageDescription': kal, 'NSCalendarsUsageDescription': kal}}
+            'NSCalendarsFullAccessUsageDescription': kal, 'NSCalendarsUsageDescription': kal,
+            'NSCameraUsageDescription': 'Aby zeskanować kod kreskowy produktu i odczytać jego kalorie. Zdjęcia nie są zapisywane.'}}
     }], 'news': []}, sys.stdout, ensure_ascii=False, indent=1)
