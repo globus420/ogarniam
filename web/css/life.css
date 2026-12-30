@@ -38,3 +38,4 @@
 .food{flex-wrap:wrap}.food .qh{flex:1 1 0;min-width:0}.bnr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 4px 0;border-top:1px solid var(--line);text-align:left;font-size:15px}.bnr>svg{color:#e8662c;flex:none}.okp{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:14px;color:color-mix(in srgb,#12a150 78%,var(--ink))}
 @media(max-width:350px){.wx{padding-inline:11px}.wr{grid-template-columns:30px minmax(0,.95fr) minmax(0,1fr) minmax(0,1fr) 42px;gap:5px}.wn{width:30px}.wk1{width:42px}.wr>span{font-size:13px}}
 body:has(#wlive:not([hidden])) #toast{margin-bottom:66px}
+.wrest *{text-shadow:none}[data-game=pixel] .wr input{font-size:15px}[data-game=pixel] .wrh{font-size:11.5px}
