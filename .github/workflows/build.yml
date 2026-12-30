@@ -34,8 +34,9 @@ jobs:
           python3 -c "import json,sys;print(*json.load(open(sys.argv[1])).get('log',['brak']),sep='\n')" "$F" >> $L 2>&1
           ps -Ao %cpu,command | grep -i 'webkit\|launchd_sim\|backboard' | grep -v grep | sort -rn | head -5 | cut -c1-120 >> $L
           Z=$SECONDS; t 90 xcrun simctl io "$D" screenshot wynik/$V.png; echo "zdjecie $((SECONDS-Z)) s" >> $L; sips -Z 1300 wynik/$V.png >/dev/null; cat $L
-      - uses: actions/upload-artifact@v4
+      - name: Zapis wynikow
         if: always()
-        with:
-          name: wynik-${{ matrix.v }}
-          path: wynik
+        run: |
+          git config user.name test; git config user.email test@example.com; git stash -q -- web web31 App 2>/dev/null; git checkout -q -- . 2>/dev/null
+          git add -f wynik; git commit -qm "wynik ${{ matrix.v }} [skip ci]"
+          for i in 1 2 3 4 5 6; do git push -q origin HEAD:test-symulator && break; sleep $((RANDOM % 8 + 2)); git fetch -q --unshallow origin test-symulator 2>/dev/null || git fetch -q origin test-symulator; git rebase -q FETCH_HEAD || git rebase --abort; done
