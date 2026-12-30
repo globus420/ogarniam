@@ -1,0 +1,18 @@
+name: Dane produktow
+on:
+  push:
+    branches: [test-symulator]
+permissions:
+  contents: write
+jobs:
+  dane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set +e
+          python3 dane/products.py dane/products.js > dane/log.txt 2>&1; echo "kod $?" >> dane/log.txt; tail -5 dane/log.txt
+          git config user.name test; git config user.email test@example.com
+          git add -f dane; git commit -qm "dane produktow [skip ci]"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:test-symulator && break; sleep 5; C=$(git rev-parse HEAD); git fetch -q origin test-symulator && git checkout -q FETCH_HEAD && git checkout -q $C -- dane && git commit -qm "dane produktow [skip ci]" || git checkout -q $C; done
