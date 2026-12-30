@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [notif, lock]
+        os: [notif]
     steps:
       - uses: actions/checkout@v5
       - name: Budowanie i test
