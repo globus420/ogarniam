@@ -1,0 +1,5 @@
+Xcode 26.6
+Build version 17F113
+budowanie: 65
+/Users/runner/work/ogarniam/ogarniam/UITests/Tests.swift:37:15: error: 'requestFullAccessToEvents(completion:)' is only available in iOS 17.0 or newer
+/Users/runner/work/ogarniam/ogarniam/UITests/Tests.swift:95:13: error: 'open' is only available in iOS 16.4 or newer
