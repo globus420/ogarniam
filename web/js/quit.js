@@ -95,4 +95,4 @@ function notes(now){const out=[],T=A.today();for(const[id,x]of list()){const hr=
   if(x.mode==='stop'){const s=since(id,x);for(const m of miles(x)){const t=s+m[0]*H;if(m[0]>=12&&t<now+7*DAY){const d=new Date(t);if(d.getHours()<9)d.setHours(9,0,0,0);else if(d.getHours()>=22)d.setDate(d.getDate()+1),d.setHours(9,0,0,0);out.push({id:'qm-'+id+m[0],title:'Nowy etap: '+m[1].toLowerCase(),body:'Zajrzyj i zobacz, ile już masz za sobą.',at:d.getTime()})}}}}
  return out.filter(o=>o.at>now+30000)}
 const best=()=>Math.max(0,...list().filter(([,x])=>x.mode==='stop').map(([i,x])=>(Date.now()-since(i,x))/H));
-return{list,page,mini,detail,tiles,open,form,submit,log,trig,undo,openSos,stopSos,resist,settle,notes,best,resToday,mode(m){keep();dr.mode=m;form()},KIND,_:{limit,used,saved,avoided,since,cleanDays}}}
+return{ring,list,page,mini,detail,tiles,open,form,submit,log,trig,undo,openSos,stopSos,resist,settle,notes,best,resToday,mode(m){keep();dr.mode=m;form()},KIND,_:{limit,used,saved,avoided,since,cleanDays}}}
