@@ -1,0 +1,24 @@
+zamienione
+Xcode 26.6
+Build version 17F113
+budowanie: 0
+g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogBurnedIntent', 'LogFoodIntent']
+/PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
+test: 65
+Test Case '-[OgarniamUITests.Tests testHevy]' started.
+WYNIK| okienko: true
+/Users/runner/work/ogarniam/ogarniam/UITests/Tests.swift:134: error: -[OgarniamUITests.Tests testHevy] : Failed to get matching snapshot: Timed out while evaluating UI query.
+Test Case '-[OgarniamUITests.Tests testHevy]' failed (509.117 seconds).
+2026-12-30 19:59:30.553 xcodebuild[8552:32476] [MT] IDETestOperationsObserverDebug: 0.002 sec, +0.002 sec -- start
+2026-12-30 19:59:30.553 xcodebuild[8552:32476] [MT] IDETestOperationsObserverDebug: 844.820 sec, +844.818 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+Failing tests:
+	Tests.testHevy()
+
+** TEST EXECUTE FAILED **
+
+Testing started
+== serwer
