@@ -7,7 +7,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
-    MARKETING_VERSION: "3.4"
+    MARKETING_VERSION: "3.5"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Ogarniam:
@@ -36,9 +36,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CADisableMinimumFrameDurationOnPhone: true
         NSSupportsLiveActivities: true
-        NSCalendarsFullAccessUsageDescription: Aby pokazać Twoje wydarzenia i urodziny na ekranie Dziś i przypomnieć o nich. Dane zostają w telefonie.
+        NSCalendarsFullAccessUsageDescription: Aby zapisać w Kalendarzu urodziny z aplikacji i pokazać Twoje wydarzenia na ekranie Dziś. Dane zostają w telefonie.
         NSCameraUsageDescription: Aby zeskanować kod kreskowy produktu i odczytać jego kalorie. Zdjęcia nie są zapisywane.
-        NSCalendarsUsageDescription: Aby pokazać Twoje wydarzenia i urodziny na ekranie Dziś i przypomnieć o nich. Dane zostają w telefonie.
+        NSCalendarsUsageDescription: Aby zapisać w Kalendarzu urodziny z aplikacji i pokazać Twoje wydarzenia na ekranie Dziś. Dane zostają w telefonie.
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [pl.ogarniam.refresh]
         CFBundleURLTypes:
@@ -53,6 +53,7 @@ targets:
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: IkonaNoc IkonaZloto IkonaZima IkonaJasna IkonaMieta IkonaWyspa
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_USER_SCRIPT_SANDBOXING: false
+        CODE_SIGN_ENTITLEMENTS: tools/grupa.entitlements
   OgarniamWidgets:
     type: app-extension
     platform: iOS
@@ -73,3 +74,22 @@ targets:
         PRODUCT_NAME: OgarniamWidgets
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
+        CODE_SIGN_ENTITLEMENTS: tools/grupa.entitlements
+  OgarniamUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Ogarniam
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pl.ogarniam.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: test
+schemes:
+  Test:
+    build:
+      targets: {Ogarniam: all, OgarniamUITests: [test]}
+    test:
+      config: Debug
+      targets: [OgarniamUITests]

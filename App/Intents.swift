@@ -139,6 +139,7 @@ extension PhoneQueue {
         case "kcal": food(kcal: number("k"), protein: number("b"), carbs: number("w"), fat: number("t"))
         case "spalone": burned(number("k"))
         case "woda": if let ml = number("ml"), ml < 5000 { water(Int(ml)) }
+        case "pokaz": if let n = text("n"), ["woda", "dates", "dzis"].contains(n) { add(["k": "go", "n": n]) }
         case "zadanie": if let n = text("n"), !n.isEmpty { add(["k": "t", "n": String(n.prefix(80))]) }
         default: break
         }

@@ -10,6 +10,19 @@ struct CalItem: Decodable {
     let note: String?
 }
 
+/// Urodziny i inne daty, ktore wracaja co rok
+struct DateItem: Decodable {
+    let id: String
+    let n: String
+    /// MM-DD
+    let d: String
+    /// Rok, gdy to jednorazowa data
+    let y: Int?
+    let note: String?
+    /// Ile dni wczesniej przypomniec. Pusto, gdy przypomina sama aplikacja.
+    let rem: [Int]
+}
+
 /// Kalendarz iPhone'a: odczyt wydarzen i urodzin oraz zapis do osobnego kalendarza "Ogarniam".
 /// Nic nie opuszcza telefonu, a cudze wydarzenia nigdy nie sa zmieniane.
 enum CalendarSync {
@@ -122,11 +135,11 @@ enum CalendarSync {
     }
 
     /// Tylko wpisy z naszym adresem, zeby nie ruszyc niczego, co ktos dopisal recznie
-    private static func ownEvents(_ calendar: EKCalendar) -> [EKEvent] {
+    private static func ownEvents(_ calendar: EKCalendar, _ kind: String) -> [EKEvent] {
         let day = Calendar.current.startOfDay(for: Date())
         let end = Calendar.current.date(byAdding: .day, value: 400, to: day) ?? day
         return store.events(matching: store.predicateForEvents(withStart: day, end: end, calendars: [calendar]))
-            .filter { $0.url?.scheme == "ogarniam" }
+            .filter { $0.url?.scheme == "ogarniam" && $0.url?.host == kind }
     }
 
     static func write(_ list: [CalItem]) {
@@ -134,7 +147,7 @@ enum CalendarSync {
             guard allowed, let calendar = ownCalendar() ?? makeCalendar() else { return }
             var wanted: [String: CalItem] = [:]
             for item in list { wanted[address(item).absoluteString] = item }
-            for event in ownEvents(calendar) {
+            for event in ownEvents(calendar, "wpis") {
                 let id = event.url?.absoluteString ?? ""
                 if let item = wanted[id], event.title == item.n { wanted[id] = nil } else { try? store.remove(event, span: .thisEvent, commit: false) }
             }
@@ -160,6 +173,74 @@ enum CalendarSync {
         }
     }
 
+    /// Zapisuje daty jako wydarzenia calodniowe powtarzane co rok. Pyta o zgode tylko wtedy, gdy ktos wlasnie zapisal date.
+    static func dates(_ list: [DateItem], ask: Bool, done: @escaping ([String: Any]) -> Void) {
+        let finish: (Bool) -> Void = { ok in
+            guard ok else { return DispatchQueue.main.async { done(["ok": false]) } }
+            queue.async {
+                let count = writeDates(list)
+                DispatchQueue.main.async { done(count.map { ["ok": true, "n": $0] } ?? ["ok": false, "err": "save"]) }
+            }
+        }
+        if allowed || !ask { return finish(allowed) }
+        if #available(iOS 17.0, *) {
+            store.requestFullAccessToEvents { ok, _ in finish(ok) }
+        } else {
+            store.requestAccess(to: .event) { ok, _ in finish(ok) }
+        }
+    }
+
+    private static func writeDates(_ list: [DateItem]) -> Int? {
+        if list.isEmpty, ownCalendar() == nil { return 0 }
+        guard let calendar = ownCalendar() ?? makeCalendar() else { return nil }
+        var wanted: [String: DateItem] = [:]
+        for item in list { wanted[address(item).absoluteString] = item }
+        var seen = Set<String>()
+        var kept = 0
+        for event in ownEvents(calendar, "data") where seen.insert(event.calendarItemIdentifier).inserted {
+            let id = event.url?.absoluteString ?? ""
+            if let item = wanted[id], event.title == item.n, event.notes ?? "" == item.note ?? "", event.hasRecurrenceRules == (item.y == nil) {
+                wanted[id] = nil
+                kept += 1
+            } else {
+                try? store.remove(event, span: .futureEvents, commit: false)
+            }
+        }
+        let year = Calendar.current.component(.year, from: Date())
+        for item in wanted.values {
+            let parts = item.d.split(separator: "-").compactMap { Int($0) }
+            guard parts.count == 2, (1...12).contains(parts[0]), (1...31).contains(parts[1]) else { continue }
+            // 29 lutego kalendarz pokazywalby tylko co cztery lata
+            let day = parts == [2, 29] && item.y == nil ? 28 : parts[1]
+            guard let start = Calendar.current.date(from: DateComponents(year: item.y ?? year, month: parts[0], day: day)) else { continue }
+            let event = EKEvent(eventStore: store)
+            event.calendar = calendar
+            event.title = item.n
+            event.notes = item.note
+            event.url = address(item)
+            event.isAllDay = true
+            event.startDate = start
+            event.endDate = start
+            event.availability = .free
+            if item.y == nil { event.addRecurrenceRule(EKRecurrenceRule(recurrenceWith: .yearly, interval: 1, end: nil)) }
+            // Dzien zaczyna sie o polnocy, a przypomnienie ma przyjsc o 9:00
+            for days in item.rem.prefix(4) { event.addAlarm(EKAlarm(relativeOffset: Double(9 * 3600 - days * 86_400))) }
+            if (try? store.save(event, span: .futureEvents, commit: false)) != nil { kept += 1 }
+        }
+        do { try store.commit() } catch { return nil }
+        return kept
+    }
+
+    private static func address(_ item: DateItem) -> URL {
+        var parts = URLComponents()
+        parts.scheme = "ogarniam"
+        parts.host = "data"
+        parts.queryItems = [URLQueryItem(name: "i", value: item.id), URLQueryItem(name: "d", value: item.d),
+                            URLQueryItem(name: "y", value: item.y.map(String.init) ?? ""),
+                            URLQueryItem(name: "r", value: item.rem.map(String.init).joined(separator: "."))]
+        return parts.url ?? URL(string: "ogarniam://data")!
+    }
+
     private static func address(_ item: CalItem) -> URL {
         var parts = URLComponents()
         parts.scheme = "ogarniam"
@@ -171,7 +252,7 @@ enum CalendarSync {
     static func wipe() {
         queue.async {
             guard allowed, let calendar = ownCalendar() else { return }
-            for event in ownEvents(calendar) { try? store.remove(event, span: .thisEvent, commit: false) }
+            for event in ownEvents(calendar, "wpis") { try? store.remove(event, span: .thisEvent, commit: false) }
             try? store.commit()
         }
     }

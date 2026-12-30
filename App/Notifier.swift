@@ -98,6 +98,7 @@ enum Notifier {
         if waiting.count > chosen.count, let last = chosen.last(where: { $0.p != 1 }) {
             add(Note(id: "tail", title: "Otwórz na chwilę Ogarniam", body: "Wtedy ułożę przypomnienia na kolejne dni.", at: last.at + 60_000), group)
         }
+        pin(group)
         group.notify(queue: .main) { done?() }
     }
 
@@ -126,6 +127,65 @@ enum Notifier {
         content.categoryIdentifier = "WATERTEST"
         center.add(UNNotificationRequest(identifier: "test", content: content,
                                          trigger: UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)))
+    }
+
+    // MARK: Przypieta woda
+
+    /// iOS nie pozwala zrobic powiadomienia nie do usuniecia. To wraca samo po zamknieciu, az do celu na dzis.
+    static func setPin(_ on: Bool, from: Int, to: Int) {
+        store.set(on, forKey: "pin")
+        store.set(max(0, min(23, from)), forKey: "pinFrom")
+        store.set(max(1, min(24, to)), forKey: "pinTo")
+        topUp()
+    }
+
+    /// Tuz po usunieciu iOS potrafi jeszcze pokazywac je na liscie, wiec wtedy wysylamy je bez sprawdzania
+    private static var dismissed = false
+
+    private static func pinned(_ state: WaterState) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = "Woda: \(WaterState.liters(state.water)) z \(WaterState.liters(state.goal)) l"
+        content.body = "\(state.name) czeka. Zostało \(WaterState.liters(max(0, state.goal - state.water))) l."
+        content.categoryIdentifier = "PIN"
+        content.threadIdentifier = "przypiete"
+        content.interruptionLevel = .passive
+        return content
+    }
+
+    private static func pin(_ group: DispatchGroup) {
+        let ids = ["stala", "stala-rano"]
+        guard store.bool(forKey: "pin"), let state = WaterState.load()?.on(Date()), state.goal > 0 else {
+            return center.removeDeliveredNotifications(withIdentifiers: ids)
+        }
+        let now = Date()
+        let from = store.integer(forKey: "pinFrom"), to = store.integer(forKey: "pinTo")
+        // Codziennie rano zaczyna sie samo, nawet gdy nikt nie otworzyl aplikacji
+        var morning = state
+        morning.water = 0
+        var start = DateComponents()
+        start.hour = from
+        start.minute = 1
+        group.enter()
+        center.add(UNNotificationRequest(identifier: "stala-rano", content: pinned(morning), trigger: UNCalendarNotificationTrigger(dateMatching: start, repeats: true))) { _ in group.leave() }
+
+        let hour = Calendar.current.component(.hour, from: now)
+        guard state.water < state.goal, hour >= from, hour < to else { return center.removeDeliveredNotifications(withIdentifiers: ids) }
+        let content = pinned(state)
+        // Ten sam identyfikator zastepuje poprzednie, wiec na liscie zawsze jest tylko jedno.
+        // Za 2 godziny przychodzi ponownie, na wypadek gdyby iOS nie dal znac o wyczyszczeniu listy.
+        let again = {
+            guard hour + 2 < to else { return group.leave() }
+            center.add(UNNotificationRequest(identifier: "stala", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 7200, repeats: false))) { _ in group.leave() }
+        }
+        let force = dismissed
+        dismissed = false
+        group.enter()
+        center.getDeliveredNotifications { list in
+            let same = list.contains { $0.request.identifier == "stala" && $0.request.content.title == content.title && $0.request.content.body == content.body }
+            if same, !force { return again() }
+            center.removeDeliveredNotifications(withIdentifiers: ["stala-rano"])
+            center.add(UNNotificationRequest(identifier: "stala", content: content, trigger: nil)) { _ in again() }
+        }
     }
 
     // MARK: Drzemka
@@ -158,12 +218,14 @@ enum Notifier {
         let quarter = UNNotificationAction(identifier: "LATER15", title: "Za 15 minut", options: [], icon: UNNotificationActionIcon(systemImageName: "clock"))
         let hours = UNNotificationAction(identifier: "LATER180", title: "Za 3 godziny", options: [], icon: UNNotificationActionIcon(systemImageName: "clock"))
         let day = UNNotificationAction(identifier: "TOMORROW", title: "Przypomnij jutro", options: [], icon: UNNotificationActionIcon(systemImageName: "calendar"))
+        let unpin = UNNotificationAction(identifier: "UNPIN", title: "Wyłącz to powiadomienie", options: [.destructive], icon: UNNotificationActionIcon(systemImageName: "pin.slash"))
         let make = { (id: String, actions: [UNNotificationAction]) in
             UNNotificationCategory(identifier: id, actions: actions, intentIdentifiers: [], options: [])
         }
         center.setNotificationCategories([
             make("WATER", [small, big, other, half]),
             make("WATERTEST", [small, big, other]),
+            UNNotificationCategory(identifier: "PIN", actions: [small, big, other, unpin], intentIdentifiers: [], options: [.customDismissAction]),
             make("CHECK", [small, half]),
             make("TASK", [done, half]),
             make("BILL", [paid, day]),
@@ -192,6 +254,11 @@ enum Notifier {
                 store.set((store.stringArray(forKey: "planDone") ?? []) + [h + "|" + d], forKey: "planDone")
                 PhoneQueue.add(["k": note?.cat == "BILL" ? "b" : "h", "id": h, "d": d])
             }
+        case UNNotificationDismissActionIdentifier:
+            dismissed = content.categoryIdentifier == "PIN"
+        case "UNPIN":
+            store.set(false, forKey: "pin")
+            PhoneQueue.add(["k": "pin"])
         case "LATER15", "LATER30", "LATER180":
             if let note = note, let minutes = Double(response.actionIdentifier.dropFirst(5)) {
                 snooze(note, until: Date().addingTimeInterval(minutes * 60))
@@ -203,7 +270,7 @@ enum Notifier {
             }
         case UNNotificationDefaultActionIdentifier:
             switch content.categoryIdentifier {
-            case "WATER": PhoneQueue.add(["k": "go", "n": "woda"])
+            case "WATER", "PIN": PhoneQueue.add(["k": "go", "n": "woda"])
             case "DATE": PhoneQueue.add(["k": "go", "n": "dates"])
             default: PhoneQueue.add(["k": "go", "n": "dzis"])
             }

@@ -26,12 +26,13 @@ struct Message: Decodable {
     let goal: Int?
     let done: Int?
     let all: Int?
+    let dates: [DateItem]?
 }
 
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
 final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate, SFSafariViewControllerDelegate {
     /// Strony, ktore mozna otworzyc z aplikacji, oraz numery pomocy
-    private static let sites = ["https://claude.ai/", "https://platform.claude.com/", "https://console.groq.com/", "https://console.mistral.ai/", "https://admin.mistral.ai/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
+    private static let sites = ["https://claude.ai/", "https://platform.claude.com/", "https://console.groq.com/", "https://openrouter.ai/", "https://console.mistral.ai/", "https://admin.mistral.ai/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
                                       "tel:112", "tel:116123", "tel:116111", "tel:800702222",
                                       "https://aniagotuje.pl/", "https://www.tiktok.com/", "https://diety.nfz.gov.pl/", "https://wzc.sggw.edu.pl/", "https://jez.sggw.edu.pl/", "https://www.canr.msu.edu/"]
 
@@ -127,6 +128,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 "sound": SoundLibrary.own,
                 "hevyApp": Hevy.shared.hasClient,
                 "ai": Assistant.shared.ready,
+                "group": SharedStore.defaults != nil,
                 "app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             ])
         case "save":
@@ -184,6 +186,23 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             CalendarSync.open(ask: msg.k == 1) { self.reply("cal", $0) }
         case "calWrite":
             CalendarSync.write(msg.cal ?? [])
+        case "dates":
+            CalendarSync.dates(msg.dates ?? [], ask: msg.k == 1) { self.reply("dates", $0) }
+        case "pet":
+            // Woda dodana poza aplikacja czeka jeszcze w kolejce, wiec stan ze strony bylby nieaktualny
+            if PhoneQueue.isEmpty {
+                WaterState(day: msg.name ?? "", water: msg.w ?? 0, goal: max(1, msg.goal ?? 1500), cups: (msg.cups ?? []).filter { (10...3000).contains($0) },
+                           streak: msg.all ?? 0, name: String((msg.title ?? "Kropek").prefix(16)), skin: msg.k ?? 0).save()
+            }
+        case "pin":
+            Notifier.setPin(msg.k == 1, from: Int(msg.start ?? 9), to: Int(msg.end ?? 21))
+        case "aiLogin":
+            Assistant.shared.connect { self.reply("aiLogin", $0) }
+        case "aiShare":
+            guard let screen = top() else { return reply("aiShare", ["ok": false]) }
+            Assistant.shared.share(on: screen) { self.reply("aiShare", $0) }
+        case "aiPaste":
+            reply("aiPaste", Assistant.shared.paste())
         case "calWipe":
             CalendarSync.wipe()
         case "hevyKey":
@@ -265,6 +284,10 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         guard pageReady, UIApplication.shared.applicationState != .background else { return }
         let list = PhoneQueue.take()
         if !list.isEmpty { call("queue", [list]) }
+    }
+
+    func aiChanged(_ firm: String) {
+        if pageReady { call("aiOn", [firm]) }
     }
 
     func calendarChanged() {

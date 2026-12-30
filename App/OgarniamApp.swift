@@ -21,7 +21,7 @@ struct OgarniamApp: App {
                     Notifier.planRefresh()
                 }
                 .onOpenURL { url in
-                    PhoneQueue.open(url)
+                    if !Assistant.shared.open(url) { PhoneQueue.open(url) }
                 }
         }
     }
@@ -49,7 +49,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        completionHandler([.banner, .sound])
+        // Przypieta woda w otwartej aplikacji nie moze zaslaniac ekranu
+        completionHandler(notification.request.content.categoryIdentifier == "PIN" ? [.list] : [.banner, .sound])
     }
 
     // Przyciski w powiadomieniu dzialaja bez otwierania aplikacji: wpis czeka w kolejce do nastepnego otwarcia
