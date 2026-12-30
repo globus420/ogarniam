@@ -6,25 +6,29 @@ permissions:
   contents: write
 jobs:
   test:
-    runs-on: macos-26-intel
-    timeout-minutes: 45
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
     steps:
       - uses: actions/checkout@v5
       - name: Budowanie i test
         run: |
           set +e
-          mkdir -p wynik; L=wynik/log.txt
+          W=wynik/${{ matrix.os }}; mkdir -p $W; L=$W/log.txt
           curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp/xg
           $(find /tmp/xg -name xcodegen -type f | head -1) generate
           xcodebuild -version >> $L
           D=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | tail -1 | grep -oE "[0-9A-F-]{36}")
-          xcodebuild build-for-testing -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd ARCHS=x86_64 CURRENT_PROJECT_VERSION=900 MARKETING_VERSION=3.3.0 CODE_SIGNING_ALLOWED=NO > /tmp/b.log 2>&1
+          xcodebuild build-for-testing -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd ARCHS=$(uname -m) CURRENT_PROJECT_VERSION=900 MARKETING_VERSION=3.3.0 CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/b.log 2>&1
           R=$?; echo "budowanie: $R" >> $L; grep -E "error:|warning: .*App/|warning: .*Shared/|warning: .*Widgets/" /tmp/b.log | sort -u | head -60 >> $L
           if [ $R = 0 ]; then
             A=$(find dd/Build/Products -name Ogarniam.app -maxdepth 3 | head -1); ls "$A" >> $L; find "$A" -name "extract.actionsdata" | while read f; do python3 -c "import json,sys;d=json.load(open(sys.argv[1]));print(sys.argv[1][-70:],list(d.get('actions',{}).keys()))" "$f"; done >> $L
             plutil -p "$A/Info.plist" | grep -A24 -i "icon\|BGTask\|URLTypes" | head -60 >> $L
-            xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1; sleep 40
-            xcodebuild test-without-building -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd -resultBundlePath /tmp/r.xcresult CODE_SIGNING_ALLOWED=NO > /tmp/t.log 2>&1
+            xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1; sleep 60
+            xcodebuild test-without-building -project Ogarniam.xcodeproj -scheme Test -destination "id=$D" -derivedDataPath dd -resultBundlePath /tmp/r.xcresult CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM= > /tmp/t.log 2>&1
             echo "test: $?" >> $L; grep -E "WYNIK\||error:|Test Case|crash" /tmp/t.log | cut -c1-3000 >> $L; tail -12 /tmp/t.log | cut -c1-300 >> $L
             xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path /tmp/att
             python3 - <<'P'
@@ -33,14 +37,15 @@ jobs:
               for t in json.load(open('/tmp/att/manifest.json')):
                   for a in t['attachments']:
                       n=a.get('suggestedHumanReadableName','x');m=re.match(r'\d\d-[a-z-]+',n)
-                      if m:shutil.copy('/tmp/att/'+a['exportedFileName'],'wynik/'+m[0].rstrip('-_')+os.path.splitext(a['exportedFileName'])[1])
+                      if m:shutil.copy('/tmp/att/'+a['exportedFileName'],'wynik/${{ matrix.os }}/'+m[0].rstrip('-_')+os.path.splitext(a['exportedFileName'])[1])
           except Exception as e:print('zalaczniki',e)
           P
-            for f in wynik/*.png wynik/*.jpg wynik/*.jpeg wynik/*.heic; do [ -e "$f" ] && sips -s format jpeg -s formatOptions 70 -Z 1100 "$f" --out "${f%.*}.jpg" >/dev/null && [ "${f##*.}" != jpg ] && rm "$f"; done
+            for f in $W/*.png $W/*.jpg $W/*.jpeg $W/*.heic; do [ -e "$f" ] && sips -s format jpeg -s formatOptions 70 -Z 1100 "$f" --out "${f%.*}.jpg" >/dev/null && [ "${f##*.}" != jpg ] && rm "$f"; done
           fi
           cat $L
       - name: Zapis wynikow
         if: always()
         run: |
           git config user.name test; git config user.email test@example.com
-          git add -f wynik; git commit -qm "wynik [skip ci]"; git push -q origin HEAD:test-symulator
+          git add -f wynik; git commit -qm "wynik ${{ matrix.os }} [skip ci]"
+          for i in 1 2 3 4 5; do git push -q origin HEAD:test-symulator && break; sleep 5; git fetch -q --depth 5 origin test-symulator; git rebase -q FETCH_HEAD || git rebase --abort; done

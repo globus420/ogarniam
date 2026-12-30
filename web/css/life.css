@@ -15,7 +15,7 @@
 .snd{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px;align-items:end}.snd .btn.sq{width:50px;min-height:50px}
 .iks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}.iks button{display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut)}.iks img{display:block;border-radius:14px;transition:transform .3s var(--spring);box-shadow:0 4px 12px rgb(0 0 0/.18)}.iks [aria-pressed=true]{color:var(--acink)}.iks [aria-pressed=true] img{outline:3px solid var(--ac);outline-offset:3px}.iks button:active img{transform:scale(.93)}
 .stab.seg{display:flex;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-x:contain}.stab::-webkit-scrollbar{display:none}.stab.seg button{flex:none;padding:4px 12px;font-size:14.5px;white-space:nowrap}.card .seg button{padding-inline:3px}
-.wk{display:block}.wk .tick{width:100%}.wk .ql{margin:0;padding:0 18px 8px}.wk [aria-expanded=true] b,.wk .tick .n>b{text-decoration:none}.up{color:#1b8a4b;font-weight:600;font-size:14px}[data-tone=dark] .up,html:not([data-tone=light]) .up{color:#5fd495}
+.wk{display:block}.wk .tick{width:100%}.wk .ql{margin:0;padding:0 18px 8px}.wk [aria-expanded=true] b,.wk .tick .n>b{text-decoration:none}.up{color:color-mix(in srgb,#12a150 78%,var(--ink));font-weight:600;font-size:14px}
 .ql li{padding-block:6px}.ql .ghost{margin-right:-10px}
 .leg i.d,.calg em .d{background:#e5487f!important}.leg i.c,.calg em .c{background:#3aa0c9!important}
 /* Pory dnia jako osobne grupy */
@@ -29,3 +29,4 @@
 @media(max-width:350px){.wv input#w-v{font-size:42px}.iks{gap:12px 2px}.agt{width:42px}.food{padding-inline:11px}.cups .btn{font-size:15px}}
 
 .db{grid-auto-rows:max-content}[data-game=pro] ul.list>.tmr+.tmr::before{left:16px}.leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.leg{gap:4px 14px}.leg span i{margin:0!important}
+.seg.fit{grid-auto-columns:minmax(max-content,1fr)}[data-game=pixel] #ml{white-space:normal}
