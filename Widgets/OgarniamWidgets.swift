@@ -6,6 +6,7 @@ import WidgetKit
 struct OgarniamWidgets: WidgetBundle {
     var body: some Widget {
         TimerLiveActivity()
+        DayLiveActivity()
     }
 }
 
@@ -81,6 +82,98 @@ struct TimerLiveActivity: Widget {
                 Image(systemName: context.attributes.symbol).foregroundStyle(accent)
             }
             .keylineTint(accent)
+        }
+    }
+}
+
+/// Woda, zadania i nastepna rzecz na ekranie blokady oraz w Dynamic Island
+struct DayLiveActivity: Widget {
+    private let violet = Color(red: 0.61, green: 0.51, blue: 1.0)
+    private let blue = Color(red: 0.38, green: 0.72, blue: 1.0)
+
+    private func liters(_ ml: Int) -> String {
+        (Double(ml) / 1000).formatted(.number.precision(.fractionLength(0...2)).locale(Locale(identifier: "pl_PL")))
+    }
+
+    private func part(_ value: Int, _ total: Int) -> Double {
+        total > 0 ? min(1, Double(value) / Double(total)) : 0
+    }
+
+    @ViewBuilder
+    private func drink(_ state: DayAttributes.ContentState) -> some View {
+        if #available(iOS 17.0, *) {
+            Button(intent: DrinkIntent(ml: state.portion)) {
+                Label("+\(state.portion)", systemImage: "drop.fill").font(.subheadline.bold())
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .tint(Color(red: 0.42, green: 0.27, blue: 0.94))
+        }
+    }
+
+    private func meter(_ icon: String, _ title: String, _ text: String, _ value: Double, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: icon).foregroundStyle(color)
+                Text(title).foregroundStyle(.white.opacity(0.7))
+                Spacer(minLength: 4)
+                Text(text).fontWeight(.bold).monospacedDigit()
+            }
+            .font(.footnote)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            ProgressView(value: value).tint(color)
+        }
+    }
+
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: DayAttributes.self) { context in
+            let s = context.state
+            VStack(spacing: 13) {
+                HStack(spacing: 10) {
+                    Image(systemName: s.done == s.all && s.all > 0 ? "checkmark.seal.fill" : "checkmark.circle.fill")
+                        .font(.title3).foregroundStyle(violet)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(context.isStale ? "Nowy dzień" : (s.done == s.all ? "Lista zrobiona" : "Teraz")).font(.caption).foregroundStyle(.white.opacity(0.65))
+                        Text(context.isStale ? "Otwórz aplikację, aby zacząć" : s.next).font(.headline).lineLimit(1)
+                    }
+                    Spacer(minLength: 6)
+                    drink(s)
+                }
+                HStack(spacing: 18) {
+                    meter("drop.fill", "Woda", "\(liters(s.water)) / \(liters(s.goal)) l", part(s.water, s.goal), blue)
+                    meter("checklist", "Zadania", "\(s.done) / \(s.all)", part(s.done, s.all), violet)
+                }
+            }
+            .foregroundStyle(.white)
+            .padding(16)
+            .activityBackgroundTint(Color(red: 0.07, green: 0.06, blue: 0.11))
+            .activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { context in
+            let s = context.state
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Label("\(liters(s.water)) l", systemImage: "drop.fill").font(.headline).foregroundStyle(blue).padding(.leading, 6)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Label("\(s.done)/\(s.all)", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(violet).padding(.trailing, 6)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack {
+                        Text(s.next).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Spacer(minLength: 6)
+                        drink(s)
+                    }
+                    .padding(.horizontal, 6)
+                }
+            } compactLeading: {
+                Label("\(liters(s.water))", systemImage: "drop.fill").font(.caption.bold()).foregroundStyle(blue)
+            } compactTrailing: {
+                Text("\(s.done)/\(s.all)").font(.caption.bold().monospacedDigit()).foregroundStyle(violet)
+            } minimal: {
+                Image(systemName: "drop.fill").foregroundStyle(blue)
+            }
+            .keylineTint(violet)
         }
     }
 }

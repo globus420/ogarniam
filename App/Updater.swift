@@ -22,8 +22,9 @@ final class Updater {
         case none, ready, native, error
     }
 
-    /// Podbijane tylko wtedy, gdy zmienia sie czesc natywna, ktorej wymaga strona
-    static let nativeLevel = 1
+    /// Co potrafi ta czesc natywna. 2 = kalendarz, dzwieki, Hevy, Skroty, ikony (od 3.3).
+    /// Strona sama chowa to, czego starszy plik .ipa nie umie, dlatego plik native-level zostaje na 1.
+    static let nativeLevel = 2
 
     private let releases = "https://github.com/globus420/ogarniam/releases/download/"
     private let store = UserDefaults.standard
