@@ -164,7 +164,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             TimerActivity.end()
         case "day":
             DayActivity.show(.init(water: msg.w ?? 0, goal: max(1, msg.goal ?? 1500), done: msg.done ?? 0, all: msg.all ?? 0,
-                                   next: msg.title ?? "", portion: msg.k ?? 250), day: msg.name ?? "")
+                                   next: msg.title ?? "", portion: msg.k ?? 250), day: msg.name ?? "") { self.reply("day", $0) }
         case "dayEnd":
             DayActivity.end()
         case "test":

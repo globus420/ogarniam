@@ -20,9 +20,6 @@ struct OgarniamApp: App {
                     Bridge.shared.left()
                     Notifier.planRefresh()
                 }
-                .onReceive(NotificationCenter.default.publisher(for: PhoneQueue.changed)) { _ in
-                    Bridge.shared.flushQueue()
-                }
                 .onOpenURL { url in
                     PhoneQueue.open(url)
                 }
@@ -37,6 +34,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         center.delegate = self
         Notifier.registerCategories()
         Notifier.registerRefresh()
+        // Skroty i ekran blokady moga obudzic aplikacje w tle, zanim powstanie okno
+        NotificationCenter.default.addObserver(forName: PhoneQueue.changed, object: nil, queue: .main) { _ in
+            if UIApplication.shared.applicationState == .background {
+                Notifier.topUp()
+            } else {
+                Bridge.shared.flushQueue()
+            }
+        }
         return true
     }
 

@@ -49,6 +49,24 @@ final class Tests: XCTestCase {
         return look.waitForExistence(timeout: wait) ? look : nil
     }
 
+    /// Otwiera Centrum powiadomien i przytrzymuje wpis, zeby pokazac przyciski
+    func center(_ text: String) {
+        for _ in 1...3 {
+            let item = board.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+            if !item.exists {
+                board.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.004)).press(forDuration: 0.15, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.85)))
+                sleep(3)
+            }
+            if item.waitForExistence(timeout: 15) {
+                shot("centrum")
+                item.press(forDuration: 2)
+                sleep(4)
+                return
+            }
+        }
+        note("nie ma wpisu w Centrum: " + text)
+    }
+
     func testNotif() {
         app.launch()
         allow(200)
@@ -57,15 +75,13 @@ final class Tests: XCTestCase {
         let water = banner("Test wody", 180)
         note("baner wody: \(water != nil)")
         shot("baner")
-        water?.press(forDuration: 1.8)
-        sleep(3)
+        center("Test wody")
         shot("przyciski")
         for name in ["+330 ml", "+750 ml", "Inna ilość", "Za 30 minut"] { note("\(name): \(board.buttons[name].exists)") }
         if board.buttons["+330 ml"].exists { board.buttons["+330 ml"].tap() }
         let task = banner("Test zadania", 200)
         note("baner zadania: \(task != nil)")
-        task?.press(forDuration: 1.8)
-        sleep(3)
+        center("Test zadania")
         shot("zadanie")
         note("Zrobione: \(board.buttons["Zrobione"].exists)")
         if board.buttons["Zrobione"].exists { board.buttons["Zrobione"].tap() }
