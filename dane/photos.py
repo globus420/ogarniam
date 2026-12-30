@@ -87,7 +87,7 @@ def zapisz(out):
     I = items(); meta = json.loads((out / 'kandydaci.json').read_text(encoding='utf-8')); pick = json.loads((here / 'wybor.json').read_text())
     img = out / 'img' / 'p'; img.mkdir(parents=True, exist_ok=True); foto = {}; size = 0
     for k, n in pick.items():
-        c = meta[k][n]; big = I[k]['big']
+        c = {'t': n} if isinstance(n, str) else meta[k][n]; big = I[k]['big']
         try:
             p = api(titles=c['t'], iiurlwidth=960 if big else 330)[0]; c = info(p)
             assert FREE.match(c['lic']), c['lic']
