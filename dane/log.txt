@@ -1,0 +1,63 @@
+kolumny {'code': 0, 'product_name': 10, 'brands': 18, 'stores': 38, 'countries_en': 41, 'energy-kcal_100g': 89, 'energy_100g': 90, 'proteins_100g': 150, 'carbohydrates_100g': 129, 'fat_100g': 92, 'serving_quantity': 51, 'unique_scans_n': 75, 'image_front_small_url': None, 'image_small_url': 83, 'image_url': 82, 'fiber_100g': 146, 'alcohol_100g': 157, 'last_modified_t': 5, 'stores_tags': None, 'product_quantity': 72}
+wierszy 4988346 {'polska': 40898, 'wartosci': 9645, 'nazwa': 6380, 'nie zgadza sie z makro': 310, 'powtorka': 1123, 'kod': 119}
+po filtrach 22940 zapisane 22940
+przyklady
+Parówki z filetem z indyka|Lidl|190|15|0.9|14||L|20902575|pl43
+Kefir 2%|Pilos|51|3.4|4.9|2||L|5900120004450|bg3
+Pipa calabaza / Pevides abóbora natural|Alesto|593|34.4|3.6|47.7|10|L|20707170|en68
+Gouda processed cheese slices|Pilos|272|24|5.8|17|17|L|5901126014108|bg4
+Jogurt Naturalny Kremowy|Fruvita|71|4.4|6.5|3||L|5903767002971|pl17
+SKYR Naturalny Jogurt Typu Islandzkiego|Fruvita|66|12|3.8|0|150|L|5902409703887|en3
+Ciasteczka wielozbożowe|Vitanella|422|9|65|14|12|B|5604127000346|en17
+Mleko UHT 3,2%|Mleczna Dolina|60|3|4.7|3.2|250|B|5900512320625|en25
+Masło Ekstra|Mleczna Dolina|750|1|1|82|10|B|5900512220130|pl4
+Ciastka wielozbożowe beż dodatku cukru|Vitanella|422|9|66|13.8|50|B|5604127000261|pl13
+CHEDDAR Processed cheese slices|Pilos|272|24|5.8|17|17|L|5901126014115|en3
+Peanut Butter|Go VEGE|627|26|9.6|52|20|B|5900617047465|en7
+Mleko świeże 3.8%|Lidl|70|3.8|5.2|3.8|750|L|5905544541048|pl22
+Strawberry Extra Jam|Maribel|241|0.4|57.8|0.3|15|L|20000653|en176
+Muesli integrale alla frutta|Crownfield|346|9.1|60.8|5.7|30|L|20003234|it86
+Studentenfutter Classic|Alesto|531|13.1|33.9|36.5|30|L|20005726|en140
+Cerneaux de Noix|Alesto|712|15.5|3.7|69.1|30|L|20005733|en722
+Melk Lait|Fin Carré|535|6.9|57.9|30.2|17|L|20005825|en258
+Extra Dark 74% Cocoa|Fin Carré|571|9.9|32|42|20|L|20022464|en324
+Hazelnut Milk Chocolate|Fin CARRE|554|7.9|51.6|34.6|17|L|20029838|en115
+Biscuit Rings Sondey||541|4.6|61.8|30.1|40|L|20029968|ro63
+Sardine in ulei|NIXE|294|22.2|0|22.8|90|L|20041663|en156
+Nussmix|Alesto|646|20.4|6.4|58|30|L|20047238|en669
+Piada Sfogliata Flatbread|Italiamo|311|7.4|48|9.4|130|L|20072483|fr87
+Passata|Freshona|36|1.7|6.4|0.1|100|L|20164041|en133
+Ketchup pikantny 0 dodatku cukru|Heinz|33|1.5|6.2|0|15||5900783010478|en45
+Serek homogenizowany brzoskwiniowy|Piątnica|127|6.6|12|5.8|||5900531011207|pl14
+Jogurt KREMOWY z bananami, kawałkami czekolady i granola|Bakoma|178|3|24|7.5|230||5900197032684|en3
+Cream 30%|Zott|293|2.3|3.4|30|10||5906040064406|ru5
+Delikatna pianka z alpejskiego mleka oblana czekoladą Milka||427|3.4|55|22|22||7622202295539|en3
+Skyr Waniliowy 0%|Bakoma|81|7|8.8|2|150||5900197033551|pl4
+Filet z indyka|Krakus|107|22|2.5|0.9|10||5903345004045|pl4
+Jogurt Typ Grecki Bez Laktozy|Łaciaty|124|3.6|5|10|||5900820028077|en5
+Mochi Z Nadzieniem Mango|Asia Flavours|354|1.1|70|7|30||5905118086319|pl14
+Lipton Green 1.5l||10|0|2.4|0|||5900497046725|pl4
+Oshee Vitamin Water Zero||1|0|0|0|555||5901783950801|pl3
+Oshee vitamin lemonade strawbeery||20|0|4.7|0|555||5901783950900|pl3
+Dark Chocolate Intense Cocoa 85%|Meltié|585|11|22|47|20||5900915035133|en5
+Moornig Meal Fruit Crush|One Day More|67|1|14.1|0.6|||5905108803971|en3
+Krem orzechowo-kakaowy bez dodatku cukrów|Nuss Milk|540|6.5|51|37|||5901749015124|pl20
+Duo haricots verts haricots beurre coupés - Auchan||10|0.8|1.2|0.2|225||0590210018730|
+Snacks poppes||412|16|62|9.7|70||0590770922652|
+Nocciolata||545|5.4|55|33|||8001505001242|
+Przyprawa tzatziki||225|7.6|43|0.5|||4056489811909|
+Ciasto Ptysie Z Kremem||178|2.3|23|8.3|||2928590004124|
+White Hill||600|7|48|42|||4810067092957|
+Almond Milk Ice cream||345|5.1|31|22|||5712877165137|
+Haribo Knallbunt minis||360|0.7|86|1|||4001686012789|
+Kaszebsczi z czarnuszka||345|23|1.2|28|||2930350002202|
+Pete de tofu||262|6.7|6|23|||8586024421172|
+Majonez klasyczny kania||704|1.5|2.9|76.3|||4335619008526|
+Pomidory kostka BIO||19|0.9|2.5|0.3|||8002225650383|
+Bryndza||294|18.8|2.3|23.3|||4335619085992|
+Makaron||366|13.5|69|3.4|||8002425017009|
+7days||453|5.6|43|28|||7622202070860|
+rozmiar 1535297
+zdjecia inne {} [] r: 0
+sklepy Counter({'B': 1367, 'L': 1151, 'A': 227, 'K': 107, 'C': 66, 'Z': 47, 'D': 42, 'N': 34, 'S': 14, 'R': 5}) ean 590 15975 zdjecia 15343 marki 20151
+kod 0 ubuntu-24.04
