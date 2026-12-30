@@ -81,7 +81,7 @@ function card(){const ph=phase(),h=A.hid(),y=nyY();let o='';
 const cdHtml=()=>{const s=Math.max(0,Math.floor((newYear()-now())/1000)),q=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];return[['dni'],['godz.'],['min'],['s']].map(([l],i)=>i||q[0]?`<span><b>${i?String(q[i]).padStart(2,'0'):q[i]}</b><small>${i?l:A.pl(q[0],'dzień','dni','dni')}</small></span>`:'').join('')};
 /* Co sekundę, tylko gdy odliczanie widać. O północy pokaz fajerwerków */
 let seen=now().getFullYear();
-function tick(){const e=document.getElementById('cd');if(e&&phase()==='ny'&&!document.hidden)e.innerHTML=cdHtml();const y=now().getFullYear();if(y!==seen){seen=y;if(!document.hidden&&phase()==='ny1'){A.roll();hello()}}}
+function tick(){const e=document.getElementById('cd');if(e&&phase()==='ny'&&!document.hidden)e.innerHTML=cdHtml();const y=now().getFullYear();if(y!==seen){seen=y;if(!document.hidden&&phase()==='ny1'&&on()){A.roll();hello()}}}
 function hello(){A.go('wyspa');A.world().show(16);A.snd('party');A.confetti(90);const y=now().getFullYear();A.party({ic:'firework',cls:'gold',t:`Szczęśliwego ${y}!`,d:'Niech to będzie rok małych, spokojnych kroków.',c:g0().nyg===y?0:100,on:()=>{},pre:()=>gift(true)})}
 function gift(quiet){const y=now().getFullYear(),g=g0();if(phase()!=='ny1'||g.nyg===y)return;A.setGame({...g,nyg:y,coins:g.coins+100});if(!quiet){A.world().show(10);A.confetti(60);A.snd('party');A.party({ic:'gift',cls:'gold',t:'Noworoczny prezent',d:'Na dobry początek roku.',c:100})}}
 return{id,phase,on,isle,world,left,nyY,newYear,P,lvl,points,addTo,claim,open,backfill,ev,claimNy,claimRw,nyClaims,PN,top,card,tick,hello,gift,goalsY,TASKS,rwOpen}}
