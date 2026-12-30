@@ -80,12 +80,13 @@ def main():
         else:
             why['powtorka'] += 1
     best = sorted(out.values(), key=lambda x: -x[0])[:MAX]
-    best.sort(key=lambda x: norm(x[1]))
     g = lambda v: ('%g' % v) if v != '' else ''
     lines = ['|'.join([x[1], x[2], g(x[3]), g(x[4]), g(x[5]), g(x[6]), g(x[7]), x[8], x[9]]) for x in best]
     with open(sys.argv[1], 'w', encoding='utf-8') as w:
         w.write('/* Produkty z polskich sklepow. Dane: Open Food Facts (https://world.openfoodfacts.org), baza na licencji ODbL 1.0,\n   zawartosc na licencji DbCL 1.0. Ten wyciag udostepniamy na tej samej licencji ODbL 1.0. Skrypt: tools/products.py\n   nazwa|marka|kcal|bialko|wegle|tluszcz w 100 g|porcja g|sklepy|kod */\nwindow.PRODUKTY=`' + '\n'.join(lines) + '`;\n')
     print('wierszy', total, dict(why)); print('po filtrach', len(out), 'zapisane', len(best))
+    print('przyklady', *lines[:25], *lines[3000:3015], *lines[-15:], sep='\n')
+    print('rozmiar', sum(len(l.encode()) + 1 for l in lines))
     print('sklepy', collections.Counter(ch for x in best for ch in x[8]), 'ean 590', sum(x[9].startswith('590') for x in best))
 
 main()
