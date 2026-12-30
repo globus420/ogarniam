@@ -1,6 +1,7 @@
 import EventKit
 import XCTest
 
+@available(iOS 17.0, *)
 final class Tests: XCTestCase {
     let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     let app = XCUIApplication()

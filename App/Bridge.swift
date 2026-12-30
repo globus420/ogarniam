@@ -1,4 +1,5 @@
 import Foundation
+import SafariServices
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -28,7 +29,7 @@ struct Message: Decodable {
 }
 
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
-final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate {
+final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate, SFSafariViewControllerDelegate {
     static let shared = Bridge()
 
     @Published var scheme: ColorScheme? = .dark
@@ -179,8 +180,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "calWipe":
             CalendarSync.wipe()
         case "hevyKey":
-            guard let screen = top() else { return reply("hevyKey", ["ok": false]) }
-            Hevy.shared.askForKey(on: screen) { ok in self.reply("hevyKey", ["ok": ok]) }
+            if msg.k == 1 { openHevy() } else { askForHevyKey() }
         case "hevy":
             Hevy.shared.workouts(pages: msg.k ?? 1) { self.reply("hevy", $0) }
         case "hevyOff":
@@ -255,6 +255,26 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 Bridge.shared.call("status", [allowed])
             }
         }
+    }
+
+    // MARK: Hevy
+
+    /// Prawdziwa strona Hevy w oknie Safari: aplikacja nie widzi ani hasla, ani niczego, co tam wpisano
+    private func openHevy() {
+        guard let screen = top(), let url = URL(string: "https://hevy.com/settings?developer") else { return reply("hevyKey", ["ok": false]) }
+        let page = SFSafariViewController(url: url)
+        page.delegate = self
+        page.dismissButtonStyle = .done
+        screen.present(page, animated: true)
+    }
+
+    func safariViewControllerDidFinish(_ controller: SFSafariViewController) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { self.askForHevyKey() }
+    }
+
+    private func askForHevyKey() {
+        guard let screen = top() else { return reply("hevyKey", ["ok": false]) }
+        Hevy.shared.askForKey(on: screen) { ok in self.reply("hevyKey", ["ok": ok]) }
     }
 
     // MARK: Wlasny dzwiek
