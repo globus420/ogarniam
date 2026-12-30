@@ -30,6 +30,11 @@ struct Message: Decodable {
 
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
 final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate, SFSafariViewControllerDelegate {
+    /// Strony, ktore mozna otworzyc z aplikacji, oraz numery pomocy
+    private static let sites = ["https://claude.ai/", "https://platform.claude.com/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
+                                      "tel:112", "tel:116123", "tel:116111", "tel:800702222",
+                                      "https://aniagotuje.pl/", "https://www.tiktok.com/", "https://diety.nfz.gov.pl/", "https://wzc.sggw.edu.pl/", "https://jez.sggw.edu.pl/", "https://www.canr.msu.edu/"]
+
     static let shared = Bridge()
 
     @Published var scheme: ColorScheme? = .dark
@@ -120,6 +125,8 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 "build": Updater.shared.activeBuild,
                 "icon": UIApplication.shared.alternateIconName ?? "",
                 "sound": SoundLibrary.own,
+                "hevyApp": Hevy.shared.hasClient,
+                "ai": Assistant.shared.hasKey,
                 "app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             ])
         case "save":
@@ -139,7 +146,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "reload":
             openPage()
         case "open":
-            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("shortcuts://") || text.hasPrefix("https://github.com/globus420/ogarniam"),
+            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("shortcuts://") || text.hasPrefix("https://developers.hevy.com/") || text.hasPrefix("https://github.com/globus420/ogarniam") || Bridge.sites.contains(where: { text.hasPrefix($0) }),
                let url = URL(string: text) {
                 UIApplication.shared.open(url)
             }
@@ -181,6 +188,32 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             CalendarSync.wipe()
         case "hevyKey":
             if msg.k == 1 { openHevy() } else { askForHevyKey() }
+        case "site":
+            // Strona przepisu, ktory ktos sam zapisal
+            if let url = msg.url.flatMap({ URL(string: $0) }), Page.allowed(url) { UIApplication.shared.open(url) }
+        case "aiKey":
+            guard let screen = top() else { return reply("aiKey", ["ok": false]) }
+            Assistant.shared.askForKey(on: screen) { self.reply("aiKey", ["ok": $0]) }
+        case "aiOff":
+            Assistant.shared.forget()
+        case "aiStop":
+            Assistant.shared.stop()
+        case "ai":
+            Assistant.shared.send(msg.json ?? "") { self.reply("ai", $0) }
+        case "page":
+            Page.shared.open(msg.url ?? "") { self.reply("page", $0) }
+        case "food":
+            Food.find(msg.name ?? "") { self.reply("food", $0) }
+        case "foodCode":
+            Food.code(msg.name ?? "") { self.reply("foodCode", $0) }
+        case "scan":
+            guard let screen = top() else { return reply("scan", ["ok": false]) }
+            Scanner.open(on: screen) { self.reply("scan", $0) }
+        case "hevyApp":
+            guard let screen = top() else { return reply("hevyApp", ["ok": false]) }
+            Hevy.shared.askForClient(on: screen) { self.reply("hevyApp", $0) }
+        case "hevyLogin":
+            Hevy.shared.login { self.reply("hevyLogin", $0) }
         case "hevy":
             Hevy.shared.workouts(pages: msg.k ?? 1) { self.reply("hevy", $0) }
         case "hevyOff":

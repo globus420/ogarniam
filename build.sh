@@ -11,7 +11,7 @@ if ! command -v xcodegen >/dev/null; then
     brew install xcodegen
   fi
 fi
-VERSION="3.3.${GITHUB_RUN_NUMBER:-0}"
+VERSION="3.4.${GITHUB_RUN_NUMBER:-0}"
 python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
 xcodegen generate
 if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \
@@ -26,7 +26,8 @@ if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Rele
   exit 1
 fi
 APP="out/Release-iphoneos/Ogarniam.app"
-for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/js/life.js web/css/winter.css web/css/life.css web/img/i-noc.png og-znak.wav og-kropla.wav og-puls.wav Metadata.appintents Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
+if grep -q "Produkt testowy" web/js/products.js; then echo "to probka, nie prawdziwa lista produktow"; exit 1; fi
+for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/js/life.js web/js/gym.js web/js/food.js web/js/products.js web/js/pics.js web/js/body.js web/js/recipes.js web/js/photos.js web/js/ai.js web/js/link.js web/css/winter.css web/css/life.css web/img/i-noc.png og-znak.wav og-kropla.wav og-puls.wav Metadata.appintents Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
   [ -e "$APP/$f" ] || { say "### Brakuje pliku $f w gotowej aplikacji."; exit 1; }
 done
 rm -rf Payload Ogarniam.ipa
