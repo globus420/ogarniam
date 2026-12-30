@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [notif]
+        os: [hevy]
     steps:
       - uses: actions/checkout@v5
       - name: Budowanie i test
@@ -20,6 +20,8 @@ jobs:
           W=wynik/${{ matrix.os }}; mkdir -p $W; L=$W/log.txt
           curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/x.zip && unzip -q /tmp/x.zip -d /tmp/xg
           sed -i '' "s/'TRYB'/'${{ matrix.os }}'/" web/js/tour.js; T=$(echo ${{ matrix.os }} | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
+          python3 UITests/mock.py & sleep 1; sed -i '' 's#"https://hevy.com"#"http://127.0.0.1:9100"#;s#"https://api.hevyapp.com"#"http://127.0.0.1:9100"#' App/Hevy.swift; sed -i '' 's#^        NSSupportsLiveActivities: true#        NSSupportsLiveActivities: true\
+        NSAppTransportSecurity: {NSAllowsArbitraryLoads: true}#' project.yml; grep -n 'NSAllowsArb' project.yml >> $L; grep -c 127.0.0.1:9100 App/Hevy.swift >> $L
           $(find /tmp/xg -name xcodegen -type f | head -1) generate
           xcodebuild -version >> $L
           D=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | tail -1 | grep -oE "[0-9A-F-]{36}")
@@ -43,6 +45,7 @@ jobs:
           P
             for f in $W/*.png $W/*.jpg $W/*.jpeg $W/*.heic; do [ -e "$f" ] && sips -s format jpeg -s formatOptions 70 -Z 1100 "$f" --out "${f%.*}.jpg" >/dev/null && [ "${f##*.}" != jpg ] && rm "$f"; done
           fi
+          echo '== serwer' >> $L; cat /tmp/mock.log >> $L
           cat $L
       - name: Zapis wynikow
         if: always()

@@ -124,6 +124,30 @@ final class Tests: XCTestCase {
         shot("ekran-glowny")
     }
 
+    func testHevy() {
+        app.launch()
+        let id = app.alerts.textFields.firstMatch
+        note("okienko: \(id.waitForExistence(timeout: 240))")
+        shot("okienko")
+        id.tap(); id.typeText("moje-id-123")
+        let secret = app.alerts.secureTextFields.firstMatch
+        secret.tap(); secret.typeText("sekret+/=123")
+        app.alerts.buttons["Zapisz"].tap()
+        let end = Date().addingTimeInterval(60)
+        while Date() < end {
+            if board.buttons["Continue"].exists { shot("zgoda"); board.buttons["Continue"].tap(); note("alert: Continue"); break }
+            sleep(1)
+        }
+        ready(120)
+        shot("koniec")
+        let probe = expectation(description: "port")
+        URLSession.shared.dataTask(with: URL(string: "http://127.0.0.1:8765/callback?code=x&state=y")!) { _, answer, error in
+            self.note("port po logowaniu: \(answer == nil ? "zamkniety" : "OTWARTY")")
+            probe.fulfill()
+        }.resume()
+        wait(for: [probe], timeout: 30)
+    }
+
     func testLock() {
         app.launch()
         ready(240)

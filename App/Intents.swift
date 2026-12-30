@@ -51,6 +51,23 @@ struct LogFoodIntent: AppIntent {
     }
 }
 
+struct LogBurnedIntent: AppIntent {
+    static var title: LocalizedStringResource = "Zapisz spalone kalorie"
+    static var description = IntentDescription("Zapisuje spalone dzisiaj kalorie, na przykład sumę aktywnej energii z Apple Zdrowie. Nowa wartość zastępuje poprzednią.")
+
+    @Parameter(title: "Spalone kalorie")
+    var kcal: Double
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Zapisz \(\.$kcal) spalonych kcal")
+    }
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        PhoneQueue.burned(kcal)
+        return .result(dialog: "Zapisano \(Int(kcal)) spalonych kcal.")
+    }
+}
+
 struct AddTaskIntent: AppIntent {
     static var title: LocalizedStringResource = "Dodaj zadanie"
     static var description = IntentDescription("Dodaje zadanie na dzisiaj.")
@@ -89,12 +106,18 @@ struct OgarniamShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: AddWaterIntent(), phrases: ["Dodaj wodę w \(.applicationName)"])
         AppShortcut(intent: LogFoodIntent(), phrases: ["Zapisz kalorie w \(.applicationName)"])
+        AppShortcut(intent: LogBurnedIntent(), phrases: ["Zapisz spalone kalorie w \(.applicationName)"])
         AppShortcut(intent: AddTaskIntent(), phrases: ["Dodaj zadanie w \(.applicationName)"])
         AppShortcut(intent: FinishTaskIntent(), phrases: ["Odhacz zadanie w \(.applicationName)"])
     }
 }
 
 extension PhoneQueue {
+    static func burned(_ kcal: Double?) {
+        guard let kcal = kcal, kcal >= 0, kcal < 20_000 else { return }
+        add(["k": "s", "kcal": kcal])
+    }
+
     static func food(kcal: Double?, protein: Double?, carbs: Double?, fat: Double?) {
         guard let kcal = kcal, kcal >= 0, kcal < 20_000 else { return }
         var item: [String: Any] = ["k": "f", "kcal": kcal]
@@ -114,6 +137,7 @@ extension PhoneQueue {
         }
         switch url.host {
         case "kcal": food(kcal: number("k"), protein: number("b"), carbs: number("w"), fat: number("t"))
+        case "spalone": burned(number("k"))
         case "woda": if let ml = number("ml"), ml < 5000 { water(Int(ml)) }
         case "zadanie": if let n = text("n"), !n.isEmpty { add(["k": "t", "n": String(n.prefix(80))]) }
         default: break

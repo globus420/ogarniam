@@ -120,6 +120,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 "build": Updater.shared.activeBuild,
                 "icon": UIApplication.shared.alternateIconName ?? "",
                 "sound": SoundLibrary.own,
+                "hevyApp": Hevy.shared.hasClient,
                 "app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             ])
         case "save":
@@ -139,7 +140,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "reload":
             openPage()
         case "open":
-            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("shortcuts://") || text.hasPrefix("https://github.com/globus420/ogarniam"),
+            if let text = msg.url, text.hasPrefix("sidestore://") || text.hasPrefix("shortcuts://") || text.hasPrefix("https://developers.hevy.com/") || text.hasPrefix("https://github.com/globus420/ogarniam"),
                let url = URL(string: text) {
                 UIApplication.shared.open(url)
             }
@@ -181,6 +182,11 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             CalendarSync.wipe()
         case "hevyKey":
             if msg.k == 1 { openHevy() } else { askForHevyKey() }
+        case "hevyApp":
+            guard let screen = top() else { return reply("hevyApp", ["ok": false]) }
+            Hevy.shared.askForClient(on: screen) { self.reply("hevyApp", $0) }
+        case "hevyLogin":
+            Hevy.shared.login { self.reply("hevyLogin", $0) }
         case "hevy":
             Hevy.shared.workouts(pages: msg.k ?? 1) { self.reply("hevy", $0) }
         case "hevyOff":
