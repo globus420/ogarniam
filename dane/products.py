@@ -38,7 +38,7 @@ def main():
     rows = csv.reader((l.replace('\x00', '') for l in text), delimiter='\t', quoting=csv.QUOTE_NONE)
     head = next(rows)
     I = {n: i for i, n in enumerate(head)}
-    need = ['code', 'product_name', 'brands', 'stores', 'countries_en', 'energy-kcal_100g', 'energy_100g', 'proteins_100g', 'carbohydrates_100g', 'fat_100g', 'serving_quantity', 'unique_scans_n']
+    need = ['code', 'product_name', 'brands', 'stores', 'countries_en', 'energy-kcal_100g', 'energy_100g', 'proteins_100g', 'carbohydrates_100g', 'fat_100g', 'serving_quantity', 'unique_scans_n', 'image_front_small_url', 'image_small_url', 'image_url']
     print('kolumny', {n: I.get(n) for n in need + ['fiber_100g', 'alcohol_100g', 'last_modified_t', 'stores_tags', 'product_quantity']}, flush=True)
     why = collections.Counter(); out = {}; total = 0
     get = lambda r, n: r[I[n]] if n in I and I[n] < len(r) else ''
@@ -72,21 +72,23 @@ def main():
         if brand and norm(brand) in norm(name):
             brand = '' if norm(name) != norm(brand) else brand
         pl = code.startswith('590') or bool(re.search(r'[ąćęłńóśźż]', name.lower()))
-        rank = (3 if 'B' in s or 'L' in s else 0) + (2 if pl else 0) + (1 if s else 0) + min(6, scans ** .5)
+        img = re.search(r'/front_([a-z]{2})\.(\d{1,4})\.\d+\.jpg', get(r, 'image_small_url') or get(r, 'image_url') or get(r, 'image_front_small_url'))
+        img = img.group(1) + img.group(2) if img else ''
+        rank = (1 if get(r, 'brands').strip() else 0) + (1 if img else 0) + (3 if 'B' in s or 'L' in s else 0) + (2 if pl else 0) + (1 if s else 0) + min(6, scans ** .5)
         key = norm(name) + '|' + norm(brand)
-        item = (rank, name, brand, round(k), round(b, 1), round(c, 1), round(f, 1), q, s[:3], code)
+        item = (rank, name, brand, round(k), round(b, 1), round(c, 1), round(f, 1), q, s[:3], code, img)
         if key not in out or out[key][0] < rank:
             out[key] = item
         else:
             why['powtorka'] += 1
     best = sorted(out.values(), key=lambda x: -x[0])[:MAX]
     g = lambda v: ('%g' % v) if v != '' else ''
-    lines = ['|'.join([x[1], x[2], g(x[3]), g(x[4]), g(x[5]), g(x[6]), g(x[7]), x[8], x[9]]) for x in best]
+    lines = ['|'.join([x[1], x[2], g(x[3]), g(x[4]), g(x[5]), g(x[6]), g(x[7]), x[8], x[9], x[10]]) for x in best]
     with open(sys.argv[1], 'w', encoding='utf-8') as w:
-        w.write('/* Produkty z polskich sklepow. Dane: Open Food Facts (https://world.openfoodfacts.org), baza na licencji ODbL 1.0,\n   zawartosc na licencji DbCL 1.0. Ten wyciag udostepniamy na tej samej licencji ODbL 1.0. Skrypt: tools/products.py\n   nazwa|marka|kcal|bialko|wegle|tluszcz w 100 g|porcja g|sklepy|kod */\nwindow.PRODUKTY=`' + '\n'.join(lines) + '`;\n')
+        w.write('/* Produkty z polskich sklepow. Dane: Open Food Facts (https://world.openfoodfacts.org), baza na licencji ODbL 1.0,\n   zawartosc na licencji DbCL 1.0. Ten wyciag udostepniamy na tej samej licencji ODbL 1.0. Skrypt: tools/products.py\n   nazwa|marka|kcal|bialko|wegle|tluszcz w 100 g|porcja g|sklepy|kod|zdjecie */\nwindow.PRODUKTY=`' + '\n'.join(lines) + '`;\n')
     print('wierszy', total, dict(why)); print('po filtrach', len(out), 'zapisane', len(best))
     print('przyklady', *lines[:25], *lines[3000:3015], *lines[-15:], sep='\n')
     print('rozmiar', sum(len(l.encode()) + 1 for l in lines))
-    print('sklepy', collections.Counter(ch for x in best for ch in x[8]), 'ean 590', sum(x[9].startswith('590') for x in best))
+    print('sklepy', collections.Counter(ch for x in best for ch in x[8]), 'ean 590', sum(x[9].startswith('590') for x in best), 'zdjecia', sum(bool(x[10]) for x in best), 'marki', sum(bool(x[2]) for x in best))
 
 main()
