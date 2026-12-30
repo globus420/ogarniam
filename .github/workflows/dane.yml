@@ -2,17 +2,27 @@ name: Dane produktow
 on:
   push:
     branches: [test-symulator]
+    paths: ['dane/products.py', '.github/workflows/dane.yml']
 permissions:
   contents: write
 jobs:
   dane:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - run: |
           set +e
-          python3 dane/products.py dane/products.js > dane/log.txt 2>&1; echo "kod $?" >> dane/log.txt; tail -5 dane/log.txt
+          git fetch -q origin test-symulator
+          # Wystarczy jeden wynik: kto pierwszy, ten pobiera
+          if git show FETCH_HEAD:dane/start.txt 2>/dev/null | grep -q "$GITHUB_SHA"; then echo "robi to inny runner"; exit 0; fi
           git config user.name test; git config user.email test@example.com
+          echo "$GITHUB_SHA ${{ matrix.os }}" > dane/start.txt; git add dane/start.txt; git commit -qm "start danych [skip ci]"; git push -q origin HEAD:test-symulator || { echo "robi to inny runner"; exit 0; }
+          python3 dane/products.py dane/products.js > dane/log.txt 2>&1; echo "kod $? ${{ matrix.os }}" >> dane/log.txt; tail -5 dane/log.txt
           git add -f dane; git commit -qm "dane produktow [skip ci]"
-          for i in 1 2 3 4 5; do git push -q origin HEAD:test-symulator && break; sleep 5; C=$(git rev-parse HEAD); git fetch -q origin test-symulator && git checkout -q FETCH_HEAD && git checkout -q $C -- dane && git commit -qm "dane produktow [skip ci]" || git checkout -q $C; done
+          C=$(git rev-parse HEAD)
+          for i in 1 2 3 4 5; do git push -q origin HEAD:test-symulator && break; sleep 5; git fetch -q origin test-symulator; git checkout -q FETCH_HEAD; git checkout -q "$C" -- dane; git commit -qm "dane produktow [skip ci]"; done
