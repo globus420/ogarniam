@@ -1,8 +1,0 @@
-dziennik
-  brak
-XP 1940 1940 pass None v 2
-zachowane pozycje True dni 40 40 dekoracje {'0': 'fire', '3': 'cat', '1': 'lamp'} swiat fiolet
-kopia-2026-12-30.json
-ogarniam.json
-XP 1940 1940 pass None v 2
-zachowane pozycje True dni 40 40 dekoracje {'0': 'fire', '3': 'cat', '1': 'lamp'} swiat fiolet

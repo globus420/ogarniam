@@ -282,7 +282,7 @@ document.addEventListener('change',e=>{const q=e.target;if(q.id==='n-on')return 
 document.addEventListener('input',e=>{const m=/^snd-([wbmf])$/.exec(e.target.id);if(!m)return;const v=+e.target.value;$('sv-'+m[1]).textContent=v?v+'%':'wył.';Snd.set({[m[1]]:v})});
 $('prev').onclick=()=>{day=shift(day,-1);draw()};$('next').onclick=()=>{if(day<today){day=shift(day,1);draw()}};
 /* Bateria: scena działa tylko wtedy, gdy ją widać */
-function vis(){const h=$('stage').offsetHeight,y=scrollY;World.run(!document.hidden&&(!$('dlg').open)&&y<h-40);const off=y>h-80&&tab!=='wyspa';$('hud').classList.toggle('off',off);$('fab').hidden=!off}
+function vis(){const h=$('stage').offsetHeight,y=scrollY;World.run(!document.hidden&&(!$('dlg').open)&&y<h-40);const off=y>h-80&&tab!=='wyspa';$('hud').classList.toggle('off',off);$('fab').hidden=!off;document.body.classList.toggle('still',$('dlg').open||document.hidden||!!$('party'))}
 addEventListener('scroll',()=>{World.kick(.2);vis()},{passive:true});addEventListener('resize',()=>{World.kick();vis()});
 setInterval(()=>{if(timer)clock();if(ready)Season.tick()},1000);const roll=()=>{const n=key(new Date()),nw=n!==today;if(nw){if(day===today)day=n;today=n}if(nw&&ready)Plan.roll();draw();if(nw&&ready){Quit.settle();checkAch()}};setInterval(()=>{if(!document.hidden)roll()},60000);document.addEventListener('visibilitychange',()=>{vis();if(!document.hidden)roll()});
 
