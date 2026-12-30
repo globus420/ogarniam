@@ -11,7 +11,7 @@ if ! command -v xcodegen >/dev/null; then
     brew install xcodegen
   fi
 fi
-VERSION="3.1.${GITHUB_RUN_NUMBER:-0}"
+VERSION="3.2.${GITHUB_RUN_NUMBER:-0}"
 python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
 xcodegen generate
 if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \
@@ -26,7 +26,7 @@ if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Rele
   exit 1
 fi
 APP="out/Release-iphoneos/Ogarniam.app"
-for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
+for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/css/winter.css Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
   [ -e "$APP/$f" ] || { say "### Brakuje pliku $f w gotowej aplikacji."; exit 1; }
 done
 rm -rf Payload Ogarniam.ipa
