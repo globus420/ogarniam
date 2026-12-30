@@ -2,11 +2,18 @@ import Foundation
 import Security
 import UIKit
 
-/// Rozmowa z Claude przez API, kluczem wlasciciela telefonu. Klucz lezy tylko w peku kluczy:
-/// nie trafia do strony, do kopii danych ani do repozytorium. Rozmowa idzie prosto do api.anthropic.com.
+/// Rozmowa z wybranym AI przez jego API, kluczem wlasciciela telefonu. Klucze leza tylko w peku kluczy:
+/// nie trafiaja do strony, do kopii danych ani do repozytorium. Rozmowa idzie prosto do wybranej firmy.
 final class Assistant: NSObject, URLSessionTaskDelegate {
     static let shared = Assistant()
-    private static let address = "https://api.anthropic.com/v1/messages"
+    /// Lista jest zamknieta, zeby klucz nie mogl trafic pod przypadkowy adres
+    private static let firms: [String: (name: String, address: String)] = [
+        "groq": ("Groq", "https://api.groq.com/openai/v1/chat/completions"),
+        "mistral": ("Mistral", "https://api.mistral.ai/v1/chat/completions"),
+        "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1/chat/completions"),
+        "openai": ("OpenAI", "https://api.openai.com/v1/chat/completions"),
+        "claude": ("Claude", "https://api.anthropic.com/v1/messages")
+    ]
     private lazy var session: URLSession = {
         let settings = URLSessionConfiguration.ephemeral
         settings.timeoutIntervalForRequest = 90
@@ -14,25 +21,26 @@ final class Assistant: NSObject, URLSessionTaskDelegate {
     }()
     private var task: URLSessionDataTask?
 
-    private var place: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "ogarniam.claude", kSecAttrAccount as String: "klucz"]
+    private func place(_ firm: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "ogarniam.ai", kSecAttrAccount as String: firm]
     }
 
-    private var key: String? {
-        var ask = place
+    private func key(_ firm: String) -> String? {
+        var ask = place(firm)
         ask[kSecReturnData as String] = true
         var result: AnyObject?
         guard SecItemCopyMatching(ask as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
         return String(data: data, encoding: .utf8)
     }
-    var hasKey: Bool { key != nil }
+    var ready: [String] { Assistant.firms.keys.filter { key($0) != nil }.sorted() }
 
-    func forget() {
-        SecItemDelete(place as CFDictionary)
+    func forget(_ firm: String) {
+        SecItemDelete(place(firm) as CFDictionary)
     }
 
-    func askForKey(on screen: UIViewController, done: @escaping (Bool) -> Void) {
-        let alert = UIAlertController(title: "Klucz Claude API", message: "Utwórz go w Claude Console, w zakładce API keys. Zostanie tylko w tym telefonie.", preferredStyle: .alert)
+    func askForKey(_ firm: String, on screen: UIViewController, done: @escaping (Bool) -> Void) {
+        guard let name = Assistant.firms[firm]?.name else { return done(false) }
+        let alert = UIAlertController(title: "Klucz \(name)", message: "Skopiuj go ze strony \(name). Zostanie tylko w tym telefonie.", preferredStyle: .alert)
         alert.addTextField { field in
             field.placeholder = "Wklej klucz"
             field.isSecureTextEntry = true
@@ -43,9 +51,9 @@ final class Assistant: NSObject, URLSessionTaskDelegate {
         alert.addAction(UIAlertAction(title: "Anuluj", style: .cancel) { _ in done(false) })
         alert.addAction(UIAlertAction(title: "Zapisz", style: .default) { _ in
             let text = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-            guard (20...300).contains(text.count), text.hasPrefix("sk-ant-"), text.allSatisfy({ $0.isASCII && !$0.isWhitespace }) else { return done(false) }
-            self.forget()
-            var item = self.place
+            guard (20...300).contains(text.count), text.allSatisfy({ $0.isASCII && !$0.isWhitespace }) else { return done(false) }
+            self.forget(firm)
+            var item = self.place(firm)
             item[kSecValueData as String] = Data(text.utf8)
             item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
             done(SecItemAdd(item as CFDictionary, nil) == errSecSuccess)
@@ -59,17 +67,21 @@ final class Assistant: NSObject, URLSessionTaskDelegate {
     }
 
     /// Strona podaje gotowa tresc zapytania. Model i wielkosc sprawdzamy tutaj, a klucz dokladamy na koncu.
-    func send(_ json: String, done: @escaping ([String: Any]) -> Void) {
-        guard let key = key else { return done(["ok": false, "err": "none"]) }
+    func send(_ firm: String, _ json: String, done: @escaping ([String: Any]) -> Void) {
+        guard let key = self.key(firm), let address = Assistant.firms[firm]?.address else { return done(["ok": false, "err": "none"]) }
         guard json.utf8.count < 400_000, let body = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
-              let model = body["model"] as? String, model.hasPrefix("claude-"), let limit = body["max_tokens"] as? Int, (1...8000).contains(limit),
-              let data = try? JSONSerialization.data(withJSONObject: body), let url = URL(string: Assistant.address)
+              body["model"] is String, let limit = body["max_tokens"] as? Int, (1...8000).contains(limit),
+              let data = try? JSONSerialization.data(withJSONObject: body), let url = URL(string: address)
         else { return done(["ok": false, "err": "ask"]) }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.httpBody = data
-        request.setValue(key, forHTTPHeaderField: "x-api-key")
-        request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        if firm == "claude" {
+            request.setValue(key, forHTTPHeaderField: "x-api-key")
+            request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        } else {
+            request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
+        }
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         stop()
         let task = session.dataTask(with: request) { data, response, error in

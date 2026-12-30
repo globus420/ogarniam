@@ -18,7 +18,7 @@ Dane użytkownika zostają tylko w telefonie i nie ma ich w tym repozytorium.
 - `web/js/food.js` wyszukiwarka produktów i skaner, `pics.js` rysunki jedzenia, `recipes.js` przepisy, `photos.js` autorzy zdjęć, `body.js` waga, wzrost, wiek i cel wody
 - `web/js/products.js` produkty z polskich sklepów. To wyciąg z [Open Food Facts](https://world.openfoodfacts.org), udostępniony na tej samej licencji [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Tworzą go `tools/products.py` i `tools/products_sort.py`. Zdjęcia opakowań wczytują się z Open Food Facts (CC BY-SA 3.0)
 - `web/img/p/` zdjęcia przepisów i podstawowych produktów z Wikimedia Commons (CC0, CC BY, CC BY-SA), przycięte i zmniejszone. Autorzy i licencje są w `photos.js` oraz w aplikacji. Wybiera je `tools/photos.py`
-- `web/js/ai.js` rozmowa z Claude i plany, `link.js` przepisy z linku albo tekstu. Część natywna: `App/Assistant.swift`
+- `web/js/ai.js` rozmowa z wybranym AI (Groq, Mistral albo Claude) i plany, `link.js` przepisy z linku albo tekstu. Część natywna: `App/Assistant.swift`
 - `web/js/season.js` sezon zimowy: daty, Winter Pass, New Year Reset, dźwięki
 - `web/js/engine.js` silnik 3D, `world.js` światy, `models.js` i `winter.js` modele
 - Zmiana w `web/` trafia do aplikacji sama. Zmiana w `App/`, `Shared/` lub `Widgets/` wymaga nowego pliku `.ipa`
@@ -32,6 +32,6 @@ Dokumenty `items/*` i `days/*` mają ten sam format od wersji 1. Wersja 3.2 tylk
 - Wydarzenia z Kalendarza są tylko wyświetlane. Nie trafiają do zapisu ani do kopii danych
 - Logowanie Hevy, klucz API oraz ID i sekret własnej aplikacji z portalu Hevy trzyma pęk kluczy iPhone'a. Aplikacja wysyła je tylko do `hevy.com` i `api.hevyapp.com`
 - Waga, wzrost i wiek zostają w telefonie. Zdjęcia opakowań i wyszukiwanie w internecie łączą się z Open Food Facts
-- Klucz Claude API trzyma pęk kluczy iPhone'a. Wiadomości idą prosto do `api.anthropic.com`, a zapis rozmowy zostaje w telefonie i nie wchodzi do kopii danych. Dzień użytkownika trafia do rozmowy tylko po włączeniu przełącznika
+- Klucz do wybranego AI trzyma pęk kluczy iPhone'a. Wiadomości idą prosto do tej firmy, a zapis rozmowy zostaje w telefonie i nie wchodzi do kopii danych. Dzień użytkownika trafia do rozmowy tylko po włączeniu przełącznika
 - Przepis z linku: aplikacja pobiera tylko stronę, której adres ktoś sam wkleił, bez ciasteczek i bez uruchamiania jej skryptów
 - Kalorie z innych aplikacji przychodzą przez Skróty (czynność „Zapisz kalorie” albo adres `ogarniam://kcal?k=1840&b=120&w=200&t=60`)

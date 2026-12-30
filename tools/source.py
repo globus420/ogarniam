@@ -18,7 +18,7 @@ json.dump({
         'versions': [{
             'version': version, 'buildVersion': os.environ.get('GITHUB_RUN_NUMBER', '1'),
             'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-            'localizedDescription': '23 tysiące produktów z polskich sklepów, 141 przepisów i przepis z linku, rozmowa z Claude, skaner kodów, waga i wzrost, zapis treningów i logowanie przez Hevy bez PRO.',
+            'localizedDescription': '23 tysiące produktów z polskich sklepów, 141 przepisów i przepis z linku, rozmowa z AI, skaner kodów, waga i wzrost, zapis treningów i logowanie przez Hevy bez PRO.',
             'downloadURL': f'https://github.com/{repo}/releases/download/v{version}/Ogarniam.ipa',
             'size': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'minOSVersion': '16.2'}],
         'appPermissions': {'entitlements': [], 'privacy': {

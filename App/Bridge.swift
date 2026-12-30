@@ -31,7 +31,7 @@ struct Message: Decodable {
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
 final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate, SFSafariViewControllerDelegate {
     /// Strony, ktore mozna otworzyc z aplikacji, oraz numery pomocy
-    private static let sites = ["https://claude.ai/", "https://platform.claude.com/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
+    private static let sites = ["https://claude.ai/", "https://platform.claude.com/", "https://console.groq.com/", "https://console.mistral.ai/", "https://admin.mistral.ai/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
                                       "tel:112", "tel:116123", "tel:116111", "tel:800702222",
                                       "https://aniagotuje.pl/", "https://www.tiktok.com/", "https://diety.nfz.gov.pl/", "https://wzc.sggw.edu.pl/", "https://jez.sggw.edu.pl/", "https://www.canr.msu.edu/"]
 
@@ -126,7 +126,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 "icon": UIApplication.shared.alternateIconName ?? "",
                 "sound": SoundLibrary.own,
                 "hevyApp": Hevy.shared.hasClient,
-                "ai": Assistant.shared.hasKey,
+                "ai": Assistant.shared.ready,
                 "app": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             ])
         case "save":
@@ -193,13 +193,13 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             if let url = msg.url.flatMap({ URL(string: $0) }), Page.allowed(url) { UIApplication.shared.open(url) }
         case "aiKey":
             guard let screen = top() else { return reply("aiKey", ["ok": false]) }
-            Assistant.shared.askForKey(on: screen) { self.reply("aiKey", ["ok": $0]) }
+            Assistant.shared.askForKey(msg.name ?? "", on: screen) { self.reply("aiKey", ["ok": $0]) }
         case "aiOff":
-            Assistant.shared.forget()
+            Assistant.shared.forget(msg.name ?? "")
         case "aiStop":
             Assistant.shared.stop()
         case "ai":
-            Assistant.shared.send(msg.json ?? "") { self.reply("ai", $0) }
+            Assistant.shared.send(msg.name ?? "", msg.json ?? "") { self.reply("ai", $0) }
         case "page":
             Page.shared.open(msg.url ?? "") { self.reply("page", $0) }
         case "food":
