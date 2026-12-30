@@ -28,7 +28,11 @@ def get(url, tries=9):
 
 def api(**p):
     p.update(action='query', format='json', prop='imageinfo', iiprop='url|size|mime|extmetadata', iiextmetadatafilter='LicenseShortName|Artist|ObjectName')
-    d = json.loads(get('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p)))
+    for i in range(8):
+        d = json.loads(get('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(p)))
+        if 'error' not in d: break
+        if i == 0 or i == 7: print('api', d['error'].get('code'), str(d['error'].get('info'))[:120], flush=True)
+        time.sleep(8 * (i + 1))
     return sorted((d.get('query') or {}).get('pages', {}).values(), key=lambda x: x.get('index', 0))
 
 def info(x):
@@ -56,7 +60,9 @@ def search(q):
 
 def szukaj(out):
     out.mkdir(parents=True, exist_ok=True); I = items(); meta = {}
+    old = json.loads((out / 'kandydaci.json').read_text(encoding='utf-8')) if (out / 'kandydaci.json').exists() else {}
     for n, (k, v) in enumerate(I.items()):
+        if len(old.get(k) or []) >= 4: meta[k] = old[k]; continue
         try: meta[k] = search(v['q'])
         except Exception as e: meta[k] = []; print('blad', k, e, flush=True)
         time.sleep(.15)
