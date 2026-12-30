@@ -1,0 +1,24 @@
+zdjecie a po 24 s; CPU: 
+zdjecie b po 45 s; CPU: 
+zdjecie c po 47 s; CPU: 
+zdjecie d po 58 s; CPU: 
+zdjecie e po 79 s; CPU: 
+zdjecie f po 83 s; CPU: 
+zdjecie g po 98 s; CPU: 
+zdjecie h po 106 s; CPU: 
+Traceback (most recent call last):
+  File "/tmp/p.py", line 2, in <module>
+    d=json.load(open(sys.argv[1]));o=json.load(open('seed.json'));g=d['items']['game']
+                ~~~~^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Library/Application Support/ogarniam.json'
+Apple
+BTServer
+com.apple.backgroundassets.user
+com.apple.TCC
+CrashReporter
+iLifeMediaBrowser
+Mozilla
+ProApps
+Script Editor
+SubmitDiagInfo
+Veertu
