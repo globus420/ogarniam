@@ -12,13 +12,16 @@ norm = lambda s: unicodedata.normalize('NFD', s.lower().replace('ł', 'l')).enco
 slug = lambda s: re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', norm(s)))
 plain = lambda s, n: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s or ''))).strip()[:n]
 
-def get(url, tries=5):
+LAST = [0.0]
+def get(url, tries=9):
     for i in range(tries):
+        if 'api.php' in url:
+            time.sleep(max(0, 1.1 - (time.time() - LAST[0]))); LAST[0] = time.time()
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503): raise
-            time.sleep(int(e.headers.get('Retry-After') or 0) or 3 * (i + 1))
+            time.sleep(min(60, int(e.headers.get('Retry-After') or 0) or 4 * (i + 1)))
         except OSError:
             time.sleep(2 * (i + 1))
     raise RuntimeError('nie udalo sie pobrac ' + url[:120])
@@ -43,13 +46,13 @@ def items():
 
 def search(q):
     good = []
-    for extra in ('', ' food'):
-        for x in api(generator='search', gsrsearch=q + extra + ' filetype:bitmap', gsrnamespace=6, gsrlimit=24, iiurlwidth=330):
+    for extra in (' unsplash', ' incategory:"Quality images of food"', '', ' food'):
+        for x in api(generator='search', gsrsearch=q + extra + ' filetype:bitmap', gsrnamespace=6, gsrlimit=20, iiurlwidth=330):
             c = info(x)
             if c['mime'] in ('image/jpeg', 'image/png') and FREE.match(c['lic']) and c['w'] >= 700 and .7 < c['w'] / c['h'] < 2 and c['u'] and all(c['t'] != g['t'] for g in good):
                 good.append(c)
-        if len(good) >= 4: break
-    return good[:4]
+        if len(good) >= 8: break
+    return good[:8]
 
 def szukaj(out):
     out.mkdir(parents=True, exist_ok=True); I = items(); meta = {}
@@ -63,15 +66,15 @@ def szukaj(out):
         try: return ImageOps.fit(Image.open(io.BytesIO(get(u))).convert('RGB'), (180, 120))
         except Exception as e: print('miniatura', e, flush=True); return Image.new('RGB', (180, 120), '#a00')
     keys = list(I)
-    for s in range(0, len(keys), 20):
-        sheet = Image.new('RGB', (1480, 1400), '#fff'); d = ImageDraw.Draw(sheet)
+    for s in range(0, len(keys), 11):
+        sheet = Image.new('RGB', (1470, 1540), '#fff'); d = ImageDraw.Draw(sheet)
         with ThreadPoolExecutor(4) as ex:
-            for j, k in enumerate(keys[s:s + 20]):
-                x, y = (j % 2) * 740 + 6, (j // 2) * 140 + 2
+            for j, k in enumerate(keys[s:s + 11]):
+                x, y = 6, j * 140 + 2
                 d.text((x, y), f'{s + j}. {k}  [{I[k]["q"].encode("ascii", "ignore").decode()}]', fill='#000')
                 for q, im in enumerate(ex.map(lambda c: thumb(c['u']), meta[k])): sheet.paste(im, (x + q * 182, y + 14))
-        sheet.save(out / f'arkusz-{s // 20:02d}.jpg', quality=78)
-        print('arkusz', s // 20, flush=True)
+        sheet.save(out / f'arkusz-{s // 11:02d}.jpg', quality=78)
+        print('arkusz', s // 11, flush=True)
     print('bez kandydatow', [k for k in keys if not meta[k]])
 
 def zapisz(out):
