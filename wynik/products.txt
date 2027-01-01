@@ -1,0 +1,63 @@
+kolumny {'code': 0, 'product_name': 10, 'brands': 18, 'stores': 38, 'countries_en': 41, 'energy-kcal_100g': 89, 'energy_100g': 90, 'proteins_100g': 150, 'carbohydrates_100g': 129, 'fat_100g': 92, 'serving_quantity': 51, 'unique_scans_n': 75, 'image_front_small_url': None, 'image_small_url': 83, 'image_url': 82, 'fiber_100g': 146, 'alcohol_100g': 157, 'last_modified_t': 5, 'stores_tags': None, 'product_quantity': 72}
+wierszy 4988346 {'polska': 60696, 'wartosci': 15176, 'nazwa': 9196, 'plyny': 2520, 'opakowanie': 14272, 'nie zgadza sie z makro': 673, 'powtorka': 2068, 'kod': 119}
+po filtrach 32826 zapisane 32826
+przyklady
+Parówki z filetem z indyka|Lidl|190|15|0.9|14||L|20902575|pl43|200
+Kefir 2%|Pilos|51|3.4|4.9|2||L|5900120004450|bg3|1000m
+Pipa calabaza / Pevides abóbora natural|Alesto|593|34.4|3.6|47.7|10|L|20707170|en68|200
+Gouda processed cheese slices|Pilos|272|24|5.8|17|17|L|5901126014108|bg4|250
+Jogurt Naturalny Kremowy|Fruvita|71|4.4|6.5|3||L|5903767002971|pl17|200
+SKYR Naturalny Jogurt Typu Islandzkiego|Fruvita|66|12|3.8|0|150|L|5902409703887|en3|150
+Ciasteczka wielozbożowe|Vitanella|422|9|65|14|12|B|5604127000346|en17|50
+Mleko UHT 3,2%|Mleczna Dolina|60|3|4.7|3.2|250|B|5900512320625|en25|1000m
+Masło Ekstra|Mleczna Dolina|750|1|1|82|10|B|5900512220130|pl4|200
+Ciastka wielozbożowe beż dodatku cukru|Vitanella|422|9|66|13.8|50|B|5604127000261|pl13|
+CHEDDAR Processed cheese slices|Pilos|272|24|5.8|17|17|L|5901126014115|en3|17
+Peanut Butter|Go VEGE|627|26|9.6|52|20|B|5900617047465|en7|
+Mleko świeże 3.8%|Lidl|70|3.8|5.2|3.8|750|L|5905544541048|pl22|750m
+Strawberry Extra Jam|Maribel|241|0.4|57.8|0.3|15|L|20000653|en176|450
+Muesli integrale alla frutta|Crownfield|346|9.1|60.8|5.7|30|L|20003234|it86|1000
+Studentenfutter Classic|Alesto|531|13.1|33.9|36.5|30|L|20005726|en140|200
+Cerneaux de Noix|Alesto|712|15.5|3.7|69.1|30|L|20005733|en722|200
+Melk Lait|Fin Carré|535|6.9|57.9|30.2|17|L|20005825|en258|100
+Extra Dark 74% Cocoa|Fin Carré|571|9.9|32|42|20|L|20022464|en324|100
+Hazelnut Milk Chocolate|Fin CARRE|554|7.9|51.6|34.6|17|L|20029838|en115|100
+Biscuit Rings Sondey||541|4.6|61.8|30.1|40|L|20029968|ro63|400
+Sardine in ulei|NIXE|294|22.2|0|22.8|90|L|20041663|en156|90
+Nussmix|Alesto|646|20.4|6.4|58|30|L|20047238|en669|200
+Piada Sfogliata Flatbread|Italiamo|311|7.4|48|9.4|130|L|20072483|fr87|130
+Passata|Freshona|36|1.7|6.4|0.1|100|L|20164041|en133|700
+Kokosowe miękkie ciasteczko|Frank&Oli|414|7.1|28|24|50||5900316552123|en17|50
+Kisiel owoce lesne|Belbake|56|0|13.8|0|205|L|20497477|en3|30
+Filet z piersi kurczaka|Kurczak z Zielonych Ferm|141|30.1|0|2||L|2837410005077|pl5|507
+Serek Tutti Prosty Skład||134|7.2|12.9|6|150||5902409703047|pl22|150
+Chrupki kukurydziane|Tygryski|384|8.8|83|1.5|||5908221108213|pl13|
+Musztarda francuska premium|Kania|120|8|7.4|4.2||L|4056489060918|pl3|190
+Gianduiotto|GustoBello|560|5.4|52.2|35.5|30|B|8004735115130|pl3|160
+Korniszony premium z miodem|Nasza Spiżarnia|67|0.7|14|0.6||B|8919800590036|pl3|330
+Activia Truskawka Kiwi||60|2.9|10|0.8|||5900643047699|pl8|280
+COCOJOGU mango|Go Vege|91|0.4|12.3|4.3||B|8595588203063|pl3|150
+Bruschette con rosmarino|GustoBello|445|11|71|13|30|B|8014941055199|pl11|120
+Rode bieten burger|Vemondo|104|7.2|9.5|3.1|80|L|4056489219309|nl17|80
+Gouda|Polmlek|344|26|1.4|26|8|L|20983093|en6|150
+Calzone z kurczakiem barbecue|Casa Tarradellas|228|9.2|31.8|6.9|150|B|8410762866035|en4|300
+PAŁECZKI kukurydziane|Rymut|359|7.9|78|1.7|12||5901968020831|en12|
+Pierniki Borodino||357|5.2|73.8|4.6|||4820043331284||
+Duo haricots verts haricots beurre coupés - Auchan||10|0.8|1.2|0.2|225||0590210018730||
+Snacks poppes||412|16|62|9.7|70||0590770922652||
+Nocciolata||545|5.4|55|33|||8001505001242||
+Przyprawa tzatziki||225|7.6|43|0.5|||4056489811909||
+Ciasto Ptysie Z Kremem||178|2.3|23|8.3|||2928590004124||
+White Hill||600|7|48|42|||4810067092957||
+Almond Milk Ice cream||345|5.1|31|22|||5712877165137||
+Haribo Knallbunt minis||360|0.7|86|1|||4001686012789||
+Kaszebsczi z czarnuszka||345|23|1.2|28|||2930350002202||
+Pete de tofu||262|6.7|6|23|||8586024421172||
+Majonez klasyczny kania||704|1.5|2.9|76.3|||4335619008526||
+Pomidory kostka BIO||19|0.9|2.5|0.3|||8002225650383||400
+Bryndza||294|18.8|2.3|23.3|||4335619085992||
+7days||453|5.6|43|28|||7622202070860||
+rozmiar 2229539
+zdjecia inne {} [] r: 0
+sklepy Counter({'B': 1422, 'L': 1241, 'A': 244, 'K': 111, 'C': 70, 'Z': 49, 'N': 47, 'D': 42, 'S': 16, 'R': 7}) ean 590 25871 zdjecia 23154 marki 26439
+kod 0
