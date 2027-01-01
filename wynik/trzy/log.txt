@@ -1,0 +1,31 @@
+zamienione
+Xcode 26.6
+Build version 17F113
+budowanie: 0
+g-iphonesimulator/Ogarniam.app/Metadata.appintents/extract.actionsdata ['AddTaskIntent', 'AddWaterIntent', 'DrinkIntent', 'FinishTaskIntent', 'LogBurnedIntent', 'LogFoodIntent']
+/PlugIns/OgarniamWidgets.appex/Metadata.appintents/extract.actionsdata ['DrinkIntent']
+proba 1 nie ruszyla
+test: 0
+Test Case '-[OgarniamUITests.Tests testTrzy]' started.
+WYNIK| alert: OK
+WYNIK| ## E1: true
+WYNIK| ## E2: true
+WYNIK| ## E3: true
+WYNIK| ## E4: true
+WYNIK| ## E5: true
+WYNIK| GOTOWE: true
+WYNIK| LOG poziom 5 3.6.0 trzy ## silownia false ## kcal 0 kcal ## AI {"ok":true,"st":200,"t":"{\"model\":\"deepseek/deepseek-v4.1-flash-1214\",\"choices\":[{\"message\":{\"content\":\"Test się udał.\"}}]}"} ## OBCY {"err":"none","ok":false} ## GROQ {"ok":false,"err":"none"} ## ANIA {"ok":true,"n":24} ## IKONA ## ikona null ## SCHOWEK ## clip {"text":"Zobacz to https://kuchnia.example.com/zupa"} ## E1 ## KCAL 515 kcal 17 g białko 28 g węgle 36 g tłuszcz Policzone ze składników, w jednej porcji. Bez: gęsty twaróg mielony - może być z wiader. Na ile porcji? 7 ## E2 ## E3 ## E4 ## E5 ## GOTOWE
+Test Case '-[OgarniamUITests.Tests testTrzy]' passed (293.878 seconds).
+Test Suite 'Selected tests' passed at 2027-01-01 12:35:01.994.
+	 Executed 1 test, with 0 failures (0 unexpected) in 293.878 (293.901) seconds
+2027-01-01 12:35:03.112 xcodebuild[21646:70163] [MT] IDETestOperationsObserverDebug: 319.503 elapsed -- Testing started completed.
+2027-01-01 12:35:03.112 xcodebuild[21646:70163] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-01 12:35:03.112 xcodebuild[21646:70163] [MT] IDETestOperationsObserverDebug: 319.503 sec, +319.503 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/r.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
+== serwer
