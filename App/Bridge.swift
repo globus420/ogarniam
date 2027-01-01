@@ -32,7 +32,7 @@ struct Message: Decodable {
 /// Laczy strone (JavaScript) z telefonem: zapis, powiadomienia, wibracje i udostepnianie.
 final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNavigationDelegate, UIDocumentPickerDelegate, SFSafariViewControllerDelegate {
     /// Strony, ktore mozna otworzyc z aplikacji, oraz numery pomocy
-    private static let sites = ["https://claude.ai/", "https://platform.claude.com/", "https://console.groq.com/", "https://openrouter.ai/", "https://console.mistral.ai/", "https://admin.mistral.ai/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
+    private static let sites = ["https://claude.ai/", "https://openrouter.ai/", "sideinstaller://install?url=https", "https://sideinstaller.net/", "https://116sos.pl/", "https://centrumwsparcia.pl/",
                                       "tel:112", "tel:116123", "tel:116111", "tel:800702222",
                                       "https://aniagotuje.pl/", "https://www.tiktok.com/", "https://diety.nfz.gov.pl/", "https://wzc.sggw.edu.pl/", "https://jez.sggw.edu.pl/", "https://www.canr.msu.edu/"]
 
@@ -138,7 +138,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             pageReady = true
             Updater.shared.confirm()
             flushQueue()
-            if Date().timeIntervalSince(Updater.shared.lastCheck) > 3600 { checkForUpdate(manual: false) }
+            if Date().timeIntervalSince(Updater.shared.lastCheck) > 600 { checkForUpdate(manual: false) }
         case "alive":
             // Strona dziala, ale nie mogla odczytac danych: to nie wina aktualizacji
             pageReady = true
@@ -201,8 +201,9 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "aiShare":
             guard let screen = top() else { return reply("aiShare", ["ok": false]) }
             Assistant.shared.share(on: screen) { self.reply("aiShare", $0) }
-        case "aiPaste":
-            reply("aiPaste", Assistant.shared.paste())
+        case "clip":
+            // Tylko po dotknieciu przycisku. iPhone sam pyta wtedy o zgode na wklejenie.
+            reply("clip", ["text": String((UIPasteboard.general.string ?? "").prefix(15_000))])
         case "calWipe":
             CalendarSync.wipe()
         case "hevyKey":
@@ -210,15 +211,12 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "site":
             // Strona przepisu, ktory ktos sam zapisal
             if let url = msg.url.flatMap({ URL(string: $0) }), Page.allowed(url) { UIApplication.shared.open(url) }
-        case "aiKey":
-            guard let screen = top() else { return reply("aiKey", ["ok": false]) }
-            Assistant.shared.askForKey(msg.name ?? "", on: screen) { self.reply("aiKey", ["ok": $0]) }
         case "aiOff":
             Assistant.shared.forget(msg.name ?? "")
         case "aiStop":
             Assistant.shared.stop()
         case "ai":
-            Assistant.shared.send(msg.name ?? "", msg.json ?? "") { self.reply("ai", $0) }
+            Assistant.shared.send(msg.name ?? "", msg.json ?? "", server: msg.url) { self.reply("ai", $0) }
         case "page":
             Page.shared.open(msg.url ?? "") { self.reply("page", $0) }
         case "food":
@@ -277,7 +275,7 @@ final class Bridge: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         flushQueue()
         sendStatus()
         call("resumed", [])
-        if Date().timeIntervalSince(Updater.shared.lastCheck) > 3600 { checkForUpdate(manual: false) }
+        if Date().timeIntervalSince(Updater.shared.lastCheck) > 600 { checkForUpdate(manual: false) }
     }
 
     func flushQueue() {
