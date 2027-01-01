@@ -1,0 +1,94 @@
+== https://aniagotuje.pl/robots.txt 200
+User-Agent: *
+Allow: /
+
+Sitemap: https://aniagotuje.pl/sitemap.xml
+
+== https://www.kwestiasmaku.com/robots.txt 200
+#
+# robots.txt
+#
+# This file is to prevent the crawling and indexing of certain parts
+# of your site by web crawlers and spiders run by sites like Yahoo!
+# and Google. By telling these "robots" where not to go on your site,
+# you save bandwidth and server resources.
+#
+# This file will be ignored unless it is at the root of your host:
+# Used:    http://example.com/robots.txt
+# Ignored: http://example.com/site/robots.txt
+#
+# For more information about the robots.txt standard, see:
+# http://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Crawl-delay: 10
+# CSS, JS, Images
+Allow: /misc/*.css$
+Allow: /misc/*.css?
+Allow: /misc/*.js$
+Allow: /misc/*.js?
+Allow: /misc/*.gif
+Allow: /misc/*.jpg
+Allow: /misc/*.jpeg
+Allow: /misc/*.png
+Allow: /modules/*.css$
+Allow: /modules/*.css?
+Allow: /modules/*.js$
+Allow: /modules/*.js?
+Allow: /modules/*.gif
+Allow: /modules/*.jpg
+Allow: /modules/*.jpeg
+Allow: /modul
+== https://www.przepisy.pl/robots.txt 403
+<HTTPError 403: 'Forbidden'>
+== https://aniagotuje.pl/szukaj?s=sernik 200 https://aniagotuje.pl/szukaj?s=sernik 193352 linkow 119
+('/przepisy/serniki', 'serniki')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka', 'Sernik')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka', '')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka#comments-list', '3653')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka#comments-list', '1033')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka#vote', '4.81')
+('/przepis/sernik-piernikowy', 'Sernik piernikowy')
+('/przepis/sernik-piernikowy', '')
+('/przepis/sernik-piernikowy#comments-list', '315')
+('/przepis/sernik-piernikowy#comments-list', '47')
+('/przepis/sernik-piernikowy#vote', '4.81')
+('/przepis/sernik-lotus', 'Sernik Lotus')
+('/przepis/sernik-lotus', '')
+('/przepis/sernik-lotus#comments-list', '607')
+BUDOWA <link data-n-head="ssr" rel="canonical" href="https://aniagotuje.pl/szukaj?s=sernik"><script data-n-head="ssr" data-hid="ld-website" type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://aniagotuje.pl/#website","url":"https://aniagotuje.pl/","name":"Ania Gotuje | Tylko najlepsze przepisy","description":"Blog kulinarny Ania Gotuje. Przepisy na pyszne i proste ciasta, serniki i desery. Pomysły na obiady i zdrowe przekąski. Sprawdzone przepisy na naleśniki czy pizzę. Ponad 8.000.000 Czytelników miesięcznie!","inLanguage":"pl-PL","image":"https://cdn.aniagotuje.com/app/client/static/imgs/ania/ania_profil_240x240.jpg","author":{"@type":"Person","name":"Ania 
+== https://aniagotuje.pl/przepisy/szukaj?s=sernik 404 https://aniagotuje.pl/przepisy/szukaj?s=sernik 28 linkow 0
+
+BUDOWA -
+== https://aniagotuje.pl/?s=sernik 200 https://aniagotuje.pl/szukaj?s=sernik 193352 linkow 119
+('/przepisy/serniki', 'serniki')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka', 'Sernik')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka', '')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka#comments-list', '3653')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka#comments-list', '1033')
+('/przepis/prosty-sernik-bez-spodu-z-sera-z-wiaderka#vote', '4.81')
+('/przepis/sernik-piernikowy', 'Sernik piernikowy')
+('/przepis/sernik-piernikowy', '')
+('/przepis/sernik-piernikowy#comments-list', '315')
+('/przepis/sernik-piernikowy#comments-list', '47')
+('/przepis/sernik-piernikowy#vote', '4.81')
+('/przepis/sernik-lotus', 'Sernik Lotus')
+('/przepis/sernik-lotus', '')
+('/przepis/sernik-lotus#comments-list', '607')
+BUDOWA <link data-n-head="ssr" rel="canonical" href="https://aniagotuje.pl/szukaj?s=sernik"><script data-n-head="ssr" data-hid="ld-website" type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://aniagotuje.pl/#website","url":"https://aniagotuje.pl/","name":"Ania Gotuje | Tylko najlepsze przepisy","description":"Blog kulinarny Ania Gotuje. Przepisy na pyszne i proste ciasta, serniki i desery. Pomysły na obiady i zdrowe przekąski. Sprawdzone przepisy na naleśniki czy pizzę. Ponad 8.000.000 Czytelników miesięcznie!","inLanguage":"pl-PL","image":"https://cdn.aniagotuje.com/app/client/static/imgs/ania/ania_profil_240x240.jpg","author":{"@type":"Person","name":"Ania 
+== https://www.kwestiasmaku.com/szukaj?search_api_fulltext=sernik 200 https://www.kwestiasmaku.com/szukaj?search_api_fulltext=sernik 122320 linkow 372
+('/desery/serniki/przepisy.html', 'Serniki')
+('/przepisy/deserniki', 'Deserniki')
+('/przepisy/serniki-z-musem', 'Serniki z musem')
+('/przepisy/sernikobrownie', 'Sernikobrownie')
+('/blog-kulinarny/category/sernik-na-zimno', 'Sernik na zimno')
+('/desery/serniki/przepisy.html', 'Więcej...')
+('/szukaj?search_api_fulltext=sernik&amp;page=1', 'dalej')
+BUDOWA <li class="has-children"><a href="/desery/serniki/przepisy.html">Serniki
+== https://www.przepisy.pl/przepisy/szukaj?q=sernik 403 https://www.przepisy.pl/przepisy/szukaj?q=sernik 28 linkow 0
+
+BUDOWA -
+== https://www.tiktok.com/search?q=fit%20sernik 200 https://www.tiktok.com/search?q=fit%20sernik 165232 linkow 0
+
+BUDOWA -
+kod 0
