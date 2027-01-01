@@ -18,7 +18,7 @@ json.dump({
         'versions': [{
             'version': version, 'buildVersion': os.environ.get('GITHUB_RUN_NUMBER', '1'),
             'date': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-            'localizedDescription': 'Widżet z Kropkiem, który rośnie od wypitej wody, urodziny w Kalendarzu co rok, wygląd Minimal, składniki z linku na listę zakupów i AI podłączane jednym przyciskiem.',
+            'localizedDescription': 'Zakładki Jedzenie i Ustawienia, kalorie wpisywane zwykłym zdaniem i liczone dla przepisów z linku, motywy z jednorożcami, jadłospis, więcej przepisów i produktów, AI bez logowania.',
             'downloadURL': f'https://github.com/{repo}/releases/download/v{version}/Ogarniam.ipa',
             'size': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'minOSVersion': '16.2'}],
         'appPermissions': {'entitlements': ['com.apple.security.application-groups'], 'privacy': {

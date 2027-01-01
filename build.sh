@@ -11,7 +11,7 @@ if ! command -v xcodegen >/dev/null; then
     brew install xcodegen
   fi
 fi
-VERSION="3.5.${GITHUB_RUN_NUMBER:-0}"
+VERSION="3.6.${GITHUB_RUN_NUMBER:-0}"
 python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
 xcodegen generate
 if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \

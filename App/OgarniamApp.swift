@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         center.delegate = self
         Notifier.registerCategories()
         Notifier.registerRefresh()
+        Assistant.shared.forgetOld()
         // Skroty i ekran blokady moga obudzic aplikacje w tle, zanim powstanie okno
         NotificationCenter.default.addObserver(forName: PhoneQueue.changed, object: nil, queue: .main) { _ in
             if UIApplication.shared.applicationState == .background {
