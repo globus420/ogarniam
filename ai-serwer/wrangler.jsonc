@@ -4,7 +4,7 @@
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "keep_vars": true,
-  "vars": { "LIMIT_OSOBA": "60", "LIMIT_RAZEM": "400" },
+  "vars": { "MODEL": "deepseek/deepseek-v4.1-flash-1214", "LIMIT_OSOBA": "60", "LIMIT_RAZEM": "400" },
   "durable_objects": { "bindings": [{ "name": "LICZNIK", "class_name": "Licznik" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Licznik"] }]
 }

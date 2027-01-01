@@ -8,4 +8,4 @@ Mały serwer w darmowym planie Cloudflare Workers. Trzyma klucz OpenRouter, żeb
 2. Kliknij przycisk wyżej i wklej klucz w polu `OPENROUTER_KEY`.
 3. Po wdrożeniu dostaniesz adres `https://ogarniam-ai.….workers.dev`. To nie jest tajemnica. Wpisuje się go w `web/js/serwer.js`.
 
-Serwer przepuszcza tylko rozmowę, sam wybiera tani model, liczy wiadomości na osobę i na wszystkich, i nie zapisuje treści.
+Serwer przepuszcza tylko rozmowę, używa jednego taniego modelu (`MODEL` w `wrangler.jsonc`), liczy wiadomości na osobę i na wszystkich, i nie zapisuje treści.

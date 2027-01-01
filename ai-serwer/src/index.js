@@ -2,8 +2,12 @@
 // Nie zapisuje treści rozmów: liczniki znają tylko skrót urządzenia i liczbę wiadomości z danego dnia.
 import { DurableObject } from 'cloudflare:workers';
 
-const TEXT = ['openai/gpt-oss-120b'];
-const IMAGE = ['google/gemini-3.1-flash-lite', 'google/gemini-2.5-flash-lite'];
+// Jeden model do wszystkiego, także do zdjęć. Zmienisz go polem MODEL w wrangler.jsonc.
+const MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+// Odpowiada tylko wtedy, gdy głównego modelu nie da się teraz użyć
+const SPARE = { text: 'openai/gpt-oss-120b', image: 'google/gemini-2.5-flash-lite' };
+// Najwyższa cena za milion tokenów w dolarach. Droższych dostawców tego samego modelu omijamy.
+const MAX_PRICE = { prompt: 0.2, completion: 0.8 };
 const out = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const fail = (status, code) => out(status, { error: { code } });
 const num = (v, d) => (Number(v) > 0 ? Number(v) : d);
@@ -47,11 +51,23 @@ export function clean(body) {
     messages.push({ role: 'user', content: parts });
   }
   if (size > 32000 || images > 1) return null;
-  const models = images ? IMAGE : TEXT;
-  return {
-    model: models[0], models, messages, max_tokens: Math.min(3000, Math.max(50, Number(body.max_tokens) || 1000)),
-    provider: { data_collection: 'deny' }, ...(images ? {} : { reasoning: { effort: 'low' } })
-  };
+  return { image: images > 0, messages, max_tokens: Math.min(3000, Math.max(50, Number(body.max_tokens) || 1000)) };
+}
+
+async function ask(env, model, q, spare) {
+  const answer = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + env.OPENROUTER_KEY, 'content-type': 'application/json', 'x-title': 'Ogarniam' },
+    body: JSON.stringify({
+      model, messages: q.messages, max_tokens: q.max_tokens,
+      // Bez dostawców, którzy uczą się na rozmowach. Z pozostałych bierzemy najtańszego.
+      provider: { data_collection: 'deny', sort: 'price', max_price: MAX_PRICE },
+      reasoning: spare && !q.image ? { effort: 'low' } : { enabled: false }
+    })
+  });
+  const json = await answer.json().catch(() => null);
+  const text = json?.choices?.[0]?.message?.content;
+  return { ok: answer.ok && typeof text === 'string' && text.trim().length > 0, status: answer.status, text, model: json?.model };
 }
 
 export default {
@@ -75,14 +91,10 @@ export default {
       ['a:' + await short((request.headers.get('cf-connecting-ip') || '') + day), num(env.LIMIT_OSOBA, 60) * 3]
     ]);
     if (!ok) return fail(429, 'limit_dnia');
-    const answer = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + env.OPENROUTER_KEY, 'content-type': 'application/json', 'x-title': 'Ogarniam' },
-      body: JSON.stringify(body)
-    });
-    const json = await answer.json().catch(() => null);
+    let r = await ask(env, env.MODEL || MODEL, body, false);
+    if (!r.ok && ![401, 402, 403].includes(r.status)) r = await ask(env, body.image ? SPARE.image : SPARE.text, body, true);
     // Szczegóły konta właściciela nie wychodzą na zewnątrz
-    if (!answer.ok || !json?.choices) return fail(answer.status === 402 ? 402 : answer.status === 429 ? 429 : 502, answer.status === 402 ? 'brak_srodkow' : 'openrouter');
-    return out(200, { choices: [{ message: { content: json.choices[0]?.message?.content || '' } }] });
+    if (!r.ok) return fail(r.status === 402 ? 402 : r.status === 429 ? 429 : 502, r.status === 402 ? 'brak_srodkow' : 'openrouter');
+    return out(200, { model: r.model, choices: [{ message: { content: r.text } }] });
   }
 };
