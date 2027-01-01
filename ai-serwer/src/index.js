@@ -51,7 +51,7 @@ export function clean(body) {
     messages.push({ role: 'user', content: parts });
   }
   if (size > 32000 || images > 1) return null;
-  return { image: images > 0, messages, max_tokens: Math.min(3000, Math.max(50, Number(body.max_tokens) || 1000)) };
+  return { image: images > 0, think: !images && !body.fast, messages, max_tokens: Math.min(3000, Math.max(50, Number(body.max_tokens) || 1000)) };
 }
 
 async function ask(env, model, q, spare) {
@@ -59,10 +59,11 @@ async function ask(env, model, q, spare) {
     method: 'POST',
     headers: { authorization: 'Bearer ' + env.OPENROUTER_KEY, 'content-type': 'application/json', 'x-title': 'Ogarniam' },
     body: JSON.stringify({
-      model, messages: q.messages, max_tokens: q.max_tokens,
+      // Krótkie zastanowienie się wyraźnie poprawia odpowiedzi. Przy liczeniu kalorii liczy się szybkość, więc go nie ma.
+      model, messages: q.messages, max_tokens: q.max_tokens + (q.think || spare ? 1500 : 0),
       // Bez dostawców, którzy uczą się na rozmowach. Z pozostałych bierzemy najtańszego.
       provider: { data_collection: 'deny', sort: 'price', max_price: MAX_PRICE },
-      reasoning: spare && !q.image ? { effort: 'low' } : { enabled: false }
+      reasoning: q.think || (spare && !q.image) ? { effort: 'low' } : { enabled: false }
     })
   });
   const json = await answer.json().catch(() => null);
