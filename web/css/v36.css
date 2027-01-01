@@ -51,3 +51,4 @@ nav button{font-size:12px;min-width:0}nav button .nd{top:6px;right:calc(50% - 18
 .in .hsc{margin-inline:-16px;padding-inline:16px}[data-min] .in .hsc{margin-inline:-20px;padding-inline:20px}#db .hsc{margin-inline:-18px;padding-inline:18px}
 [data-game=pixel] nav button{font-size:10.500px!important}[data-game=pixel] :is(.sg4,.ett) button{font-size:12px}
 @media(max-width:360px){.sg4 button{font-size:12px}.ett button{font-size:12px}[data-game=pixel] nav button{font-size:9px!important}[data-game=pixel] .sg4 button{font-size:10.500px}[data-game=pixel] .ett button{font-size:10.500px}.etk{gap:12px}.etk .qr.l{width:100px;height:100px}.etk .qr.l b{font-size:22px}.mac{grid-template-columns:54px 1fr 42px;gap:6px}}
+[data-game=kokardki] .in>ul.list{margin-inline:5px}[data-game=kokardki] .sets{overflow:visible}
