@@ -62,7 +62,7 @@ async function ask(env, model, q, spare) {
       // Krótkie zastanowienie się wyraźnie poprawia odpowiedzi. Przy liczeniu kalorii liczy się szybkość, więc go nie ma.
       model, messages: q.messages, max_tokens: q.max_tokens + (q.think || spare ? 1500 : 0),
       // Bez dostawców, którzy uczą się na rozmowach. Z pozostałych bierzemy najtańszego.
-      provider: { data_collection: 'deny', sort: 'price', max_price: MAX_PRICE },
+      provider: { data_collection: 'deny', sort: 'price', ...(model.startsWith('google/gemini-3') ? {} : { max_price: MAX_PRICE }) },
       reasoning: q.think || (spare && !q.image) ? { effort: 'low' } : { enabled: false }
     })
   });
@@ -92,7 +92,8 @@ export default {
       ['a:' + await short((request.headers.get('cf-connecting-ip') || '') + day), num(env.LIMIT_OSOBA, 60) * 3]
     ]);
     if (!ok) return fail(429, 'limit_dnia');
-    let r = await ask(env, env.MODEL || MODEL, body, false);
+    const proba = { g35: 'google/gemini-3.5-flash-lite', g31: 'google/gemini-3.1-flash-lite' }[request.headers.get('x-proba')];
+    let r = await ask(env, proba || env.MODEL || MODEL, body, false);
     if (!r.ok && ![401, 402, 403].includes(r.status)) r = await ask(env, body.image ? SPARE.image : SPARE.text, body, true);
     // Szczegóły konta właściciela nie wychodzą na zewnątrz
     if (!r.ok) return fail(r.status === 402 ? 402 : r.status === 429 ? 429 : 502, r.status === 402 ? 'brak_srodkow' : 'openrouter');
