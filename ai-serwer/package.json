@@ -1,0 +1,15 @@
+{
+  "name": "ogarniam-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "OPENROUTER_KEY": { "description": "Klucz z openrouter.ai/settings/keys. Ustaw mu tam limit, np. 5 dolarów miesięcznie." },
+      "LIMIT_OSOBA": { "description": "Ile wiadomości dziennie może wysłać jedna osoba." },
+      "LIMIT_RAZEM": { "description": "Ile wiadomości dziennie mogą wysłać wszyscy razem." }
+    }
+  }
+}
