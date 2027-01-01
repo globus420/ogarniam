@@ -7,7 +7,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     SWIFT_STRICT_CONCURRENCY: minimal
-    MARKETING_VERSION: "3.5"
+    MARKETING_VERSION: "3.6"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Ogarniam:
@@ -50,7 +50,7 @@ targets:
         PRODUCT_NAME: Ogarniam
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
-        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: IkonaNoc IkonaZloto IkonaZima IkonaJasna IkonaMieta IkonaWyspa
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: IkonaNoc IkonaZloto IkonaZima IkonaJasna IkonaMieta IkonaWyspa IkonaJednorozec IkonaKokardka
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_USER_SCRIPT_SANDBOXING: false
         CODE_SIGN_ENTITLEMENTS: tools/grupa.entitlements
@@ -75,3 +75,21 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         CODE_SIGN_ENTITLEMENTS: tools/grupa.entitlements
+  OgarniamUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Ogarniam
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: pl.ogarniam.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: test
+schemes:
+  Test:
+    build:
+      targets: {Ogarniam: all, OgarniamUITests: [test]}
+    test:
+      config: Debug
+      targets: [OgarniamUITests]

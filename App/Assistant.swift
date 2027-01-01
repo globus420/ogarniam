@@ -11,11 +11,7 @@ final class Assistant: NSObject, URLSessionTaskDelegate, ASWebAuthenticationPres
     static let shared = Assistant()
     /// Lista jest zamknieta, zeby klucz nie mogl trafic pod przypadkowy adres
     private static let firms: [String: (name: String, address: String)] = [
-        "groq": ("Groq", "https://api.groq.com/openai/v1/chat/completions"),
-        "mistral": ("Mistral", "https://api.mistral.ai/v1/chat/completions"),
-        "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1/chat/completions"),
-        "openai": ("OpenAI", "https://api.openai.com/v1/chat/completions"),
-        "claude": ("Claude", "https://api.anthropic.com/v1/messages")
+        "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1/chat/completions")
     ]
     private lazy var session: URLSession = {
         let settings = URLSessionConfiguration.ephemeral
@@ -39,25 +35,13 @@ final class Assistant: NSObject, URLSessionTaskDelegate, ASWebAuthenticationPres
     }
     var ready: [String] { Assistant.firms.keys.filter { key($0) != nil }.sorted() }
 
-    func forget(_ firm: String) {
-        SecItemDelete(place(firm) as CFDictionary)
+    /// Od 3.6 zostaje samo OpenRouter, wiec klucze innych firm znikaja z telefonu
+    func forgetOld() {
+        for firm in ["groq", "mistral", "openai", "claude"] { forget(firm) }
     }
 
-    func askForKey(_ firm: String, on screen: UIViewController, done: @escaping (Bool) -> Void) {
-        guard let name = Assistant.firms[firm]?.name else { return done(false) }
-        let alert = UIAlertController(title: "Klucz \(name)", message: "Skopiuj go ze strony \(name). Zostanie tylko w tym telefonie.", preferredStyle: .alert)
-        alert.addTextField { field in
-            field.placeholder = "Wklej klucz"
-            field.isSecureTextEntry = true
-            field.autocorrectionType = .no
-            field.autocapitalizationType = .none
-            field.textContentType = .oneTimeCode
-        }
-        alert.addAction(UIAlertAction(title: "Anuluj", style: .cancel) { _ in done(false) })
-        alert.addAction(UIAlertAction(title: "Zapisz", style: .default) { _ in
-            done(self.keep(alert.textFields?.first?.text ?? "", firm))
-        })
-        screen.present(alert, animated: true)
+    func forget(_ firm: String) {
+        SecItemDelete(place(firm) as CFDictionary)
     }
 
     private func keep(_ raw: String, _ firm: String) -> Bool {
@@ -68,20 +52,6 @@ final class Assistant: NSObject, URLSessionTaskDelegate, ASWebAuthenticationPres
         item[kSecValueData as String] = Data(text.utf8)
         item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
-    }
-
-    /// Firme poznajemy po poczatku klucza
-    private static func firm(of text: String) -> String? {
-        for (start, firm) in [("gsk_", "groq"), ("sk-or-", "openrouter"), ("sk-ant-", "claude"), ("sk-", "openai")] where text.hasPrefix(start) { return firm }
-        return text.count == 32 && text.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) ? "mistral" : nil
-    }
-
-    /// Klucz skopiowany na stronie firmy: zapisujemy go i czyscimy schowek
-    func paste() -> [String: Any] {
-        let text = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let firm = Assistant.firm(of: text), keep(text, firm) else { return ["ok": false, "err": text.isEmpty ? "empty" : "kind"] }
-        UIPasteboard.general.items = []
-        return ["ok": true, "firm": firm]
     }
 
     // MARK: Logowanie przez OpenRouter
@@ -183,7 +153,7 @@ final class Assistant: NSObject, URLSessionTaskDelegate, ASWebAuthenticationPres
         guard url.host == "ai", let parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return true }
         let text = { (name: String) in parts.queryItems?.first { $0.name == name }?.value ?? "" }
         let firm = text("f"), key = text("k")
-        guard let name = Assistant.firms[firm]?.name, Assistant.firm(of: key) == firm else { return true }
+        guard let name = Assistant.firms[firm]?.name, key.hasPrefix("sk-or-") else { return true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
             guard var screen = self.presentationAnchor(for: ASWebAuthenticationSession(url: url, callbackURLScheme: nil) { _, _ in }).rootViewController else { return }
             while let next = screen.presentedViewController { screen = next }
@@ -202,22 +172,32 @@ final class Assistant: NSObject, URLSessionTaskDelegate, ASWebAuthenticationPres
         task = nil
     }
 
+    /// Losowy numer tej instalacji. Posrednik liczy po nim wiadomosci z dnia, nic wiecej z niego nie wynika.
+    private var device: String {
+        if let id = UserDefaults.standard.string(forKey: "aiDevice") { return id }
+        let id = UUID().uuidString
+        UserDefaults.standard.set(id, forKey: "aiDevice")
+        return id
+    }
+
     /// Strona podaje gotowa tresc zapytania. Model i wielkosc sprawdzamy tutaj, a klucz dokladamy na koncu.
-    func send(_ firm: String, _ json: String, done: @escaping ([String: Any]) -> Void) {
-        guard let key = self.key(firm), let address = Assistant.firms[firm]?.address else { return done(["ok": false, "err": "none"]) }
-        guard json.utf8.count < 400_000, let body = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
+    func send(_ firm: String, _ json: String, server: String?, done: @escaping ([String: Any]) -> Void) {
+        let shared = firm == "serwer"
+        // Posrednik nie dostaje zadnego klucza, dlatego jego adres moze przyjsc ze strony, ale tylko z Cloudflare Workers
+        guard let target = shared ? server.flatMap({ URL(string: $0) }) : Assistant.firms[firm].flatMap({ URL(string: $0.address) }),
+              !shared || (target.scheme == "https" && target.host?.hasSuffix(".workers.dev") == true && target.user == nil && target.port == nil)
+        else { return done(["ok": false, "err": "none"]) }
+        let key = self.key(firm)
+        guard shared || key != nil else { return done(["ok": false, "err": "none"]) }
+        guard json.utf8.count < 900_000, let body = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any],
               body["model"] is String, let limit = body["max_tokens"] as? Int, (1...8000).contains(limit),
-              let data = try? JSONSerialization.data(withJSONObject: body), let url = URL(string: address)
+              let data = try? JSONSerialization.data(withJSONObject: body)
         else { return done(["ok": false, "err": "ask"]) }
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: target)
         request.httpMethod = "POST"
         request.httpBody = data
-        if firm == "claude" {
-            request.setValue(key, forHTTPHeaderField: "x-api-key")
-            request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
-        } else {
-            request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
-        }
+        if let key = key { request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization") }
+        if shared { request.setValue(device, forHTTPHeaderField: "X-Ogarniam") }
         request.setValue("application/json", forHTTPHeaderField: "content-type")
         stop()
         let task = session.dataTask(with: request) { data, response, error in
@@ -298,7 +278,7 @@ final class Page: NSObject, URLSessionDataDelegate {
         settings.httpShouldSetCookies = false
         settings.httpCookieAcceptPolicy = .never
         settings.httpAdditionalHeaders = ["Accept": "text/html,application/json;q=0.9", "Accept-Language": "pl,en;q=0.7",
-                                          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 Ogarniam/3.5"]
+                                          "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 Ogarniam/3.6"]
         return URLSession(configuration: settings, delegate: self, delegateQueue: .main)
     }()
 

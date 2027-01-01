@@ -22,9 +22,9 @@ final class Updater {
         case none, ready, native, error
     }
 
-    /// Co potrafi ta czesc natywna. 2 = kalendarz, dzwieki, Hevy, Skroty, ikony (od 3.3). 3 = logowanie przez Hevy, spalone kalorie (od 3.4).
+    /// Co potrafi ta czesc natywna. 2 = kalendarz, dzwieki, Hevy, Skroty, ikony (od 3.3). 3 = logowanie przez Hevy, spalone kalorie (od 3.4). 4 = widzet, daty w Kalendarzu (od 3.5). 5 = posrednik AI, schowek (od 3.6).
     /// Strona sama chowa to, czego starszy plik .ipa nie umie, dlatego plik native-level zostaje na 1.
-    static let nativeLevel = 4
+    static let nativeLevel = 5
 
     private let releases = "https://github.com/globus420/ogarniam/releases/download/"
     private let store = UserDefaults.standard

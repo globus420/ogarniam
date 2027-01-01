@@ -5,6 +5,8 @@
 function makeFood(A,L){
 const{addFood,bad,norm,nf,num,nat3,manual}=L.food,e=A.esc,ic=A.ic,V=id=>document.getElementById(id),r1=v=>Math.round(num(v)*10)/10;
 /* nazwa|kcal|białko|węgle|tłuszcz w 100 g|typowa porcja w g|nazwa porcji. Wartości orientacyjne. */
+/* u: jednostka w aplikacji, d: ile gramów waży mililitr (oleje są lżejsze od wody) */
+const ML=/^(Mleko|Napój|Kefir|Maślanka|Śmietanka|Sok |Cola|Piwo|Wino|Wódka|Whisky|Kawa|Herbata|Lemoniada|Kompot|Woda smakowa|Mrożona herbata|Kwas chlebowy|Drink|Smoothie|Jogurt pitny|Rosół|Zupa|Żurek|Krupnik|Barszcz|Grochówka|Sos sojowy|Passata)/,OL=/^(Oliwa|Olej)/;
 const BASE=`Jajko|143|12.6|0.7|9.5|56|sztuka
 Białko jaja|52|10.9|0.7|0.2|33|z 1 jajka
 Pierś z kurczaka, surowa|110|23|0|1.5|150|filet
@@ -239,12 +241,83 @@ Gołąbki|120|6.5|11|5.5|250|2 sztuki
 Zupa ogórkowa|45|1.5|6|1.8|350|talerz
 Krupnik|50|2|8|1.2|350|talerz
 Barszcz czerwony|25|0.8|5|0.3|300|talerz
-Grochówka|85|5|10|3|350|talerz`.split('\n').map(l=>{const[n,k,b,c,f,s,sn]=l.split('|');return{n,k:+k,b:+b,c:+c,f:+f,s:+s,sn}});
-const mine=()=>A.all().foods?.l||[],same=(a,b)=>a.e&&b.e?a.e===b.e:norm(a.n)===norm(b.n)&&(a.m||'')===(b.m||'');
+Grochówka|85|5|10|3|350|talerz
+Napój migdałowy|24|0.5|2.5|1.1|250|szklanka
+Kasza gryczana, ugotowana|110|4|21|1|200|porcja
+Kasza jaglana, ugotowana|115|3.5|23|1|200|porcja
+Kasza jęczmienna, ugotowana|115|3|24|0.5|200|porcja
+Kawa czarna|2|0.1|0.3|0|250|kubek
+Herbata bez cukru|1|0|0.2|0|250|kubek
+Cola bez cukru|0.4|0|0|0|330|puszka
+Napój energetyczny bez cukru|3|0|0.6|0|500|puszka
+Sok jabłkowy|46|0.1|11|0.1|250|szklanka
+Piwo bezalkoholowe|25|0.3|5.5|0|500|butelka
+Wino musujące|75|0.2|1.5|0|120|kieliszek
+Wódka|222|0|0|0|40|kieliszek
+Whisky|235|0|0|0|40|kieliszek
+Baton czekoladowy|490|5|61|25|50|sztuka
+Toffi i karmelki|400|2|80|9|10|sztuka
+Kotlet z kurczaka w panierce|230|20|12|11|150|sztuka
+Pulpety w sosie|140|9|6|9|250|porcja
+Zapiekanka z pieczarkami i serem|210|9|28|7|250|sztuka
+Croissant|406|8|45|21|60|sztuka
+Jogurt owocowy|85|3.5|13|2|150|kubek
+Jogurt pitny owocowy|72|2.9|12|1.4|250|butelka
+Lemoniada|40|0|10|0|250|szklanka
+Owsianka na mleku|105|4.2|15|3|300|miska
+Sernik|300|8|28|17|120|kawałek
+Szarlotka|250|3|37|10|120|kawałek
+Ciasto czekoladowe|370|5|48|17|80|kawałek
+Makowiec|340|7|47|14|80|kawałek
+Tort|320|4|38|17|120|kawałek
+Ciastko|480|6|65|21|15|sztuka
+Wafelek w czekoladzie|520|6|59|28|35|sztuka
+Żelki|340|6|77|0.2|30|garść
+Cukierek czekoladowy|500|5|58|27|12|sztuka
+Płatki śniadaniowe czekoladowe|385|8|76|4|40|porcja
+Pasztet|290|13|6|24|30|porcja
+Salami|420|21|1.5|37|20|4 plastry
+Kiełbasa krakowska|160|22|1|7.5|30|3 plastry
+Ser topiony|260|12|5|21|20|trójkącik
+Serek homogenizowany waniliowy|130|7|14|5|150|kubek
+Sałatka grecka|95|3|4|7.5|250|porcja
+Sałatka z kurczakiem|115|10|4|6.5|300|porcja
+Surówka z kapusty|70|1.2|7|4|120|porcja
+Mizeria|55|1.2|4|3.8|120|porcja
+Puree ziemniaczane|105|2|15|4|200|porcja
+Ziemniaki pieczone|140|2.5|23|4.5|200|porcja
+Warzywa na patelnię|60|2|7|2.5|200|porcja
+Ryba w panierce, smażona|220|15|12|12|150|filet
+Śledź w śmietanie|210|9|6|17|100|porcja
+Nuggetsy z kurczaka|260|15|16|15|100|6 sztuk
+Kurczak z rożna|215|24|0.5|13|200|ćwiartka
+Skrzydełka z kurczaka, pieczone|250|24|1|17|150|3 sztuki
+Gulasz wieprzowy|130|12|4|7.5|250|porcja
+Karkówka z grilla|290|24|0.5|21|150|porcja
+Wrap z kurczakiem|210|12|22|8|250|sztuka
+Gyros z frytkami|200|9|18|10|450|porcja
+Lasagne|150|8|13|7|350|porcja
+Spaghetti bolognese|130|7|16|4.2|400|talerz
+Spaghetti carbonara|190|8|21|8.5|350|talerz
+Risotto|140|4|21|4.5|300|porcja
+Kurczak curry z ryżem|130|8|15|4.3|400|porcja
+Ramen|75|5|7|3|600|miska
+Zupa krem|60|1.5|7|3|350|talerz
+Sos czosnkowy|320|2|6|32|30|2 łyżki
+Sos pieczeniowy|60|1.5|6|3.5|60|4 łyżki
+Smoothie owocowe|55|0.7|12|0.3|250|szklanka
+Kompot|40|0.1|10|0|250|szklanka
+Woda smakowa|20|0|5|0|500|butelka
+Mrożona herbata|30|0|7.3|0|500|butelka
+Kwas chlebowy|30|0.2|7|0|500|butelka
+Drink z sokiem|85|0.1|8|0|250|szklanka`.split('\n').map(l=>{const[n,k,b,c,f,s,sn]=l.split('|');const x={n,k:+k,b:+b,c:+c,f:+f,s:+s,sn};if(ML.test(n))x.u='ml';if(OL.test(n)){x.u='ml';x.d=.92}return x});
+const mine=()=>(A.all().foods?.l||[]).map(x=>typeof x.u==='number'?(({u,...y})=>({...y,at:x.at||u}))(x):x),same=(a,b)=>a.e&&b.e?a.e===b.e:norm(a.n)===norm(b.n)&&(a.m||'')===(b.m||'');
 /* Baza sklepowa: plik wczytuje się dopiero przy pierwszym otwarciu */
 const SH={B:'Biedronka',L:'Lidl',K:'Kaufland',A:'Auchan',C:'Carrefour',Z:'Żabka',D:'Dino',N:'Netto',S:'Aldi',R:'Rossmann'};
 let DB=null,ldn=0,sh='',lim=30,CH=[];
-function parse(t){const o=[];for(const l of String(t||'').split('\n')){const[n,m,k,b,c,f,s,h,x,i]=l.split('|');if(!n||!(+k>0))continue;o.push({n,...(m?{m}:{}),k:+k,b:+b||0,c:+c||0,f:+f||0,...(+s?{s:+s,sn:'porcja'}:{}),h:h||'',...(x?{e:x,...(i?{i}:{})}:{}),t:norm(n+' '+(m||''))})}return o}
+/* W bazie bywa pomylona jednostka: suche rzeczy nie są w mililitrach, a kaloryczne tylko wtedy, gdy to olej, syrop, śmietana albo alkohol */
+const LQ=/olej|oliw|\boil\b|aceite|syrop|smietan|likier|wodka|whisk|\bgin\b|\brum\b|mleko|cream|sos\b|sauce|majonez|ketchup/,DRY=/baton|ciast|czekolad|chips|cukier|proszk|suszon|granul|instant|plat(ek|ki)|makaron|\bbar\b|protein crisp|przypraw|kawa (mielon|ziarn)/;
+function parse(t){const o=[];for(const l of String(t||'').split('\n')){const[n,m,k,b,c,f,s,h,x,i,z]=l.split('|');if(!n||!(+k>0))continue;const pk=parseInt(z)||0,t=norm(n+' '+(m||'')),ml=/m$/.test(z||'')&&(+k<=150||LQ.test(t))&&!DRY.test(t);o.push({n,...(m?{m}:{}),k:+k,b:+b||0,c:+c||0,f:+f||0,...(+s?{s:+s,sn:'porcja'}:{}),...(ml?{u:'ml'}:{}),...(pk>=10&&pk<=3000?{pk}:{}),h:h||'',...(x?{e:x,...(i?{i}:{})}:{}),t})}return o}
 function load(cb){if(DB)return cb?.();if(cb)wait.push(cb);if(ldn)return;ldn=1;const s=document.createElement('script');s.src='js/products.js';s.onload=()=>{DB=parse(window.PRODUKTY);window.PRODUKTY='';const n={};for(const x of DB)for(const c of x.h)n[c]=(n[c]||0)+1;CH=Object.keys(SH).filter(c=>n[c]>=60);ref();wait.splice(0).forEach(f=>f())};s.onerror=()=>{ldn=0;s.remove();ref();wait.splice(0).forEach(f=>f())};document.head.append(s)}
 const wait=[],strip=({h,t,...x})=>x;
 function shopHit(s){const w=norm(s).split(/\s+/).filter(Boolean),f=w[0]||'',o=[[],[],[]];for(const x of DB||[]){if(sh&&!x.h.includes(sh))continue;if(!w.every(v=>x.t.includes(v)))continue;o[!f||x.t.startsWith(f)?0:x.t.includes(' '+f)?1:2].push(x)}return o.flat()}
@@ -256,8 +329,8 @@ const rank=l=>{const s=norm(q).trim();return[...l].sort((a,b)=>(norm(b.n).starts
 const photo=(x,w=200)=>{const m=Native&&x.e&&/^([a-z]{2})(\d{1,4})(r?)$/.exec(x.i||'');if(!m)return'';const c=m[3]?x.e:x.e.padStart(13,'0'),d=c.length>8?[c.slice(0,3),c.slice(3,6),c.slice(6,9),c.slice(9)].join('/'):c;return`<img src="https://images.openfoodfacts.org/images/products/${d}/front_${m[1]}.${m[2]}.${w}.jpg" alt="" loading="lazy" decoding="async">`};
 const pic=(x,cls='',w)=>Pics.pic(Pics.kind(norm(x.n)),cls,photo(x,w)||(x.m?'':Pics.img(x.n)));
 let L0=[];
-const row=(x,i)=>{const w=[x.m,...[...(x.h||'')].filter(c=>c!==sh).map(c=>SH[c])].filter(Boolean).join(', ');return`<li><button class="wp fdr" data-act="fdpick" data-i="${i}" aria-label="${e(x.n)}, ${nf(x.k)} kcal w 100 g">${pic(x)}<span class="grow">${e(x.n)}${w?`<small class="mut">${e(w)}</small>`:''}</span><span class="fdk num"><b>${nf(x.k)}</b><small class="mut">kcal</small></span></button></li>`};
-function list(){L0=[];const add=(t,l)=>{if(!l.length)return'';const a=L0.length;L0.push(...l);return`<div class="card"><div class="row sp"><b>${t}</b><span class="mut sm">w 100 g</span></div><ul class="ql">${l.map((x,i)=>row(x,a+i)).join('')}</ul></div>`},s=q.trim(),m=[...mine()].sort((a,b)=>num(b.u)-num(a.u));
+const row=(x,i,act='fdpick')=>{const w=[x.m,...[...(x.h||'')].filter(c=>c!==sh).map(c=>SH[c])].filter(Boolean).join(', ');return`<li><button class="wp fdr" data-act="${act}" data-i="${i}" aria-label="${e(x.n)}, ${nf(x.k)} kcal w 100 ${x.u==='ml'&&!x.d?'ml':'g'}">${pic(x)}<span class="grow">${e(x.n)}${w?`<small class="mut">${e(w)}</small>`:''}</span><span class="fdk num"><b>${nf(x.k)}</b><small class="mut">kcal${x.u==='ml'&&!x.d?', 100 ml':''}</small></span></button></li>`};
+function list(){L0=[];const add=(t,l)=>{if(!l.length)return'';const a=L0.length;L0.push(...l);return`<div class="card"><div class="row sp"><b>${t}</b><span class="mut sm">w 100 g</span></div><ul class="ql">${l.map((x,i)=>row(x,a+i)).join('')}</ul></div>`},s=q.trim(),m=[...mine()].sort((a,b)=>num(b.at||b.u)-num(a.at||a.u));
  const more=(t,l)=>add(t,l.slice(0,lim))+(l.length>lim?`<button class="btn full" data-act="fdmore">Pokaż więcej (${nf(l.length-lim)})</button>`:'');
  if(sh){const l=shopHit(s);return more(SH[sh],l)+(l.length?'':`<p class="mut">Brak takiego produktu z tego sklepu. Zajrzyj do „Wszystkie”.</p>`)}
  if(!s)return add('Ostatnie',m.slice(0,12))+(m.length?'':'<p class="mut">Wpisz nazwę, na przykład „ryż” albo „skyr”.</p>')+add('Często wybierane',BASE.filter(x=>['Jajko','Pierś z kurczaka, surowa','Ryż biały, ugotowany','Płatki owsiane','Banan','Twaróg półtłusty','Chleb żytni','Skyr naturalny'].includes(x.n)));
@@ -279,22 +352,24 @@ async function byCode(c){const h=mine().find(x=>x.e===c);if(h)return open(h);awa
 async function scan(){const r=await Native.ask('scan',600000);if(r?.ok&&/^\d{6,14}$/.test(r.code||''))return byCode(r.code);if(r?.err==='camera')A.toast('Zezwól na dostęp do aparatu w Ustawieniach iPhone\'a.');else if(r?.err)A.toast('Aparat jest teraz niedostępny.')}
 
 /* ===== Ilość ===== */
-const calc=()=>({k:Math.round(P.k*g/100),b:r1(P.b*g/100),c:r1(P.c*g/100),f:r1(P.f*g/100)}),wd=v=>(Math.max(1,String(v).length)+.25)+'ch';
-function open(x){P=x;g=num(x.g)||num(x.s)||100;A.openPanel('foodp')}
+const un=()=>P.u||'g',gr=()=>g*(P.d||1),calc=()=>{const w=gr();return{k:Math.round(P.k*w/100),b:r1(P.b*w/100),c:r1(P.c*w/100),f:r1(P.f*w/100)}},wd=v=>(Math.max(1,String(v).length)+.25)+'ch';
+let after=null,meal='';function open(x,cb,me){P=x;after=cb||null;meal=me||api.before?.()||'';g=num(x.g)||num(x.s)||(x.u==='ml'?250:100);A.openPanel('foodp')}
 const kpi=()=>{const c=calc();return`<div><p class="num">${nf(c.k)}</p><small>kcal</small></div><div><p class="num">${nf(c.b)} g</p><small>białko</small></div><div><p class="num">${nf(c.c)} g</p><small>węgle</small></div><div><p class="num">${nf(c.f)} g</p><small>tłuszcz</small></div>`};
-function pP(){if(!P)return pDb();const ch=[...(P.s?[[P.s,P.sn||'porcja']]:[]),...(P.s?[[P.s*2,'2 × '+(P.sn||'porcja')]]:[]),[50],[100],[150],[200]].filter(([v],i,l)=>l.findIndex(q=>q[0]===v)===i);
- return[P.n,`<div class="row" style="gap:16px">${pic(P,'xl',400)}<div class="grow">${P.m?`<b>${e(P.m)}</b>`:''}<p class="mut">${nf(P.k)} kcal w 100 g</p></div></div><form id="pf" data-f="fdadd" class="card stack"><div class="stepper"><button type="button" class="btn sq" data-act="fdstep" data-n="-10" aria-label="Mniej o 10 g">${ic('minus')}</button><label class="wv"><input id="fd-g" class="num" inputmode="numeric" maxlength="4" aria-label="Gramy" value="${g}" style="width:${wd(g)}" enterkeyhint="done"><span>g</span></label><button type="button" class="btn sq" data-act="fdstep" data-n="10" aria-label="Więcej o 10 g">${ic('plus')}</button></div><div class="chips">${ch.map(([v,n])=>`<button type="button" class="chip" data-act="fdset" data-n="${v}">${n?`${e(n)}, ${v} g`:v+' g'}</button>`).join('')}</div><div class="kpi kpi4" id="fd-k">${kpi()}</div><p id="derr" class="err" role="alert"></p><button class="btn pri full">${ic('plus')}Dodaj</button></form><p class="mut sm" style="text-align:center">W 100 g: ${nf(P.k)} kcal, białko ${nf(P.b)} g, węgle ${nf(P.c)} g, tłuszcz ${nf(P.f)} g</p><button class="btn full" data-act="fdfix">Popraw wartości</button><button class="btn full" data-act="foodadd">Wróć do listy</button>`]}
+function pP(){if(!P)return pDb();const ml=un()==='ml',st=ml?(P.d?5:50):10,ch=[...(P.s?[[P.s,P.sn||'porcja']]:[]),...(P.s?[[P.s*2,'2 × '+(P.sn||'porcja')]]:[]),...(P.d?[[5,'łyżeczka'],[15,'łyżka'],[30,'2 łyżki']]:ml?[[250,'szklanka'],[330,'puszka'],[500,'butelka']]:[[50],[100],[150],[200]]),...(P.pk?[[P.pk,'całe opakowanie']]:[])].filter(([v],i,l)=>l.findIndex(q=>q[0]===v)===i);
+ return[P.n,`<div class="row" style="gap:16px">${pic(P,'xl',400)}<div class="grow">${P.m?`<b>${e(P.m)}</b>`:''}<p class="mut">${nf(P.k)} kcal w 100 ${P.d?'g':un()}</p></div></div><form id="pf" data-f="fdadd" class="card stack"><div class="stepper"><button type="button" class="btn sq" data-act="fdstep" data-n="-${st}" aria-label="Mniej o ${st} ${un()}">${ic('minus')}</button><label class="wv"><input id="fd-g" class="num" inputmode="numeric" maxlength="4" aria-label="${ml?'Mililitry':'Gramy'}" value="${g}" style="width:${wd(g)}" enterkeyhint="done"><span>${un()}</span></label><button type="button" class="btn sq" data-act="fdstep" data-n="${st}" aria-label="Więcej o ${st} ${un()}">${ic('plus')}</button></div><div class="chips">${ch.map(([v,n])=>`<button type="button" class="chip" data-act="fdset" data-n="${v}">${n?`${e(n)}, ${v} ${un()}`:v+' '+un()}</button>`).join('')}</div><div class="seg sg4" role="group" aria-label="Posiłek">${[['s','Śniadanie'],['o','Obiad'],['w','Kolacja'],['p','Przekąski']].map(([k,n])=>`<button type="button" data-act="fdme" data-k="${k}" aria-pressed="${meal===k}">${n}</button>`).join('')}</div><div class="kpi kpi4" id="fd-k">${kpi()}</div><p id="derr" class="err" role="alert"></p><button class="btn pri full">${ic('plus')}Dodaj</button></form><p class="mut sm" style="text-align:center">W 100 ${P.d?'g':un()}: ${nf(P.k)} kcal, białko ${nf(P.b)} g, węgle ${nf(P.c)} g, tłuszcz ${nf(P.f)} g</p><button class="btn full" data-act="fdfix">Popraw wartości</button><button class="btn full" data-act="foodadd">Wróć do listy</button>`]}
 const setG=(v,w)=>{g=Math.max(0,Math.min(5000,Math.round(num(v))));const i=V('fd-g');if(i){if(!w)i.value=g;i.style.width=wd(i.value)}const k=V('fd-k');if(k)k.innerHTML=kpi()};
 const keep=x=>{const l=mine().filter(y=>!same(x,y));A.setItem('foods',{t:'foods',l:[x,...l].slice(0,200)})};
-function add(){if(!(g>=1&&g<=5000))return bad('Wpisz od 1 do 5000 g.','fd-g');const c=calc();keep({...P,g,u:Date.now()});addFood({n:`${P.n}, ${g} g`.slice(0,90),...c,g})}
+function add(){if(!(g>=1&&g<=5000))return bad(`Wpisz od 1 do 5000 ${un()}.`,'fd-g');const c=calc(),cb=after;after=null;keep({...P,g,at:Date.now()});cb?.();addFood({n:`${P.n.replace(/, (ugotowan\w|gotowane|pieczon\w|sur\w+|such\w)$/,'')}, ${nf(g)} ${un()}`.slice(0,90),...c,g:Math.round(gr()),...(meal?{me:meal}:{})})}
 
 /* ===== Własny produkt ===== */
-function pOwn(){const x=own||{},v=k=>x[k]!=null?String(x[k]).replace('.',','):'';return[x.k!=null?'Popraw produkt':'Własny produkt',`<form id="pf" data-f="fdown" class="stack"><label>Nazwa<input id="p-n" maxlength="60" value="${e(x.n||'')}" enterkeyhint="done"></label><p class="lb">Wartości w 100 g, z tyłu opakowania</p><label>Kalorie (kcal)<input id="p-k" inputmode="decimal" maxlength="5" value="${v('k')}"></label><div class="row">${[['b','Białko'],['c','Węgle'],['f','Tłuszcz']].map(([k,n])=>`<label class="grow sm">${n} (g)<input id="p-${k}" inputmode="decimal" maxlength="5" value="${v(k)}"></label>`).join('')}</div>${x.e?`<p class="mut sm">Kod ${e(x.e)}. Następnym razem skaner rozpozna ten produkt.</p>`:''}<p id="derr" class="err" role="alert"></p><button class="btn pri full">Zapisz i wpisz ilość</button></form>`]}
-function saveOwn(){const d=id=>num(String(V(id).value).replace(',','.')),n=V('p-n').value.trim(),k=d('p-k');if(!n)return bad('Wpisz nazwę produktu.','p-n');if(!(k>0&&k<=950))return bad('Wpisz kalorie w 100 g, od 1 do 950.','p-k');const x={...(own||{}),n,k:Math.round(k)};for(const m of['b','c','f']){const v=d('p-'+m);if(v<0||v>100)return bad('W 100 g może być od 0 do 100 g.','p-'+m);x[m]=r1(v)}if(x.b+x.c+x.f>105)return bad('Suma białka, węgli i tłuszczu nie może przekroczyć 100 g.','p-b');const old=own;own=null;if(old?.n&&!old.e){const l=mine().filter(y=>!same(old,y));A.quiet('foods',{t:'foods',l})}keep({...x,u:Date.now()});open(x)}
+function pOwn(){const x=own||{},v=k=>x[k]!=null?String(x[k]).replace('.',','):'';return[x.k!=null?'Popraw produkt':'Własny produkt',`<form id="pf" data-f="fdown" class="stack"><label>Nazwa<input id="p-n" maxlength="60" value="${e(x.n||'')}" enterkeyhint="done"></label><label class="sw"><span>To płyn<small class="mut" style="display:block;font-weight:500">Porcje podajesz wtedy w ml</small></span><input type="checkbox" id="p-ml" ${x.u==='ml'?'checked':''}></label><p class="lb">Wartości w 100 g lub 100 ml, z tyłu opakowania</p><label>Kalorie (kcal)<input id="p-k" inputmode="decimal" maxlength="5" value="${v('k')}"></label><div class="row">${[['b','Białko'],['c','Węgle'],['f','Tłuszcz']].map(([k,n])=>`<label class="grow sm">${n} (g)<input id="p-${k}" inputmode="decimal" maxlength="5" value="${v(k)}"></label>`).join('')}</div>${x.e?`<p class="mut sm">Kod ${e(x.e)}. Następnym razem skaner rozpozna ten produkt.</p>`:''}<p id="derr" class="err" role="alert"></p><button class="btn pri full">Zapisz i wpisz ilość</button></form>`]}
+function saveOwn(){const d=id=>num(String(V(id).value).replace(',','.')),n=V('p-n').value.trim(),k=d('p-k');if(!n)return bad('Wpisz nazwę produktu.','p-n');if(!(k>0&&k<=950))return bad('Wpisz kalorie w 100 g, od 1 do 950.','p-k');const x={...(own||{}),n,k:Math.round(k)};for(const m of['b','c','f']){const v=d('p-'+m);if(v<0||v>100)return bad('W 100 g może być od 0 do 100 g.','p-'+m);x[m]=r1(v)}if(x.b+x.c+x.f>105)return bad('Suma białka, węgli i tłuszczu nie może przekroczyć 100 g.','p-b');if(V('p-ml').checked)x.u='ml';else{delete x.u;delete x.d}const old=own;own=null;if(old?.n&&!old.e){const l=mine().filter(y=>!same(old,y));A.quiet('foods',{t:'foods',l})}keep({...x,at:Date.now()});open(x)}
 
-const ACT={foodadd:()=>{q='';sh='';lim=30;on=null;msg='';A.openPanel('fooddb')},foodman:manual,fdpick:b=>{const x=L0[+b.dataset.i];if(x)open(mine().find(y=>same(x,y))||strip(x))},fdmore:()=>{lim+=40;ref()},fdshop:b=>{sh=b.dataset.k;lim=30;A.haptic();document.querySelectorAll('[data-act=fdshop]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});ref()},fdnet:net,fdscan:scan,fdstep:b=>setG(g+ +b.dataset.n),fdset:b=>setG(b.dataset.n),fdown:()=>{own=q.trim()?{n:q.trim()}:null;A.openPanel('foodown')},fdfix:()=>{own={...P};A.openPanel('foodown')}};
+const ACT={foodadd:()=>{q='';sh='';lim=30;on=null;msg='';A.openPanel('fooddb')},foodman:manual,fdpick:b=>{const x=L0[+b.dataset.i];if(x)open(mine().find(y=>same(x,y))||strip(x))},fdmore:()=>{lim+=40;ref()},fdshop:b=>{sh=b.dataset.k;lim=30;A.haptic();document.querySelectorAll('[data-act=fdshop]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});ref()},fdnet:net,fdscan:scan,fdstep:b=>setG(g+ +b.dataset.n),fdset:b=>setG(b.dataset.n),fdme:b=>{meal=b.dataset.k;A.haptic();document.querySelectorAll('[data-act=fdme]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))},fdown:()=>{own=q.trim()?{n:q.trim()}:null;A.openPanel('foodown')},fdfix:()=>{own={...P};A.openPanel('foodown')}};
 const input=t=>{if(t.id==='fd-q'){q=t.value;lim=30;ref();return true}if(t.id==='fd-g'){setG(t.value.replace(/\D/g,''),true);return true}return false};
 const submit=f=>f.dataset.f==='fdadd'?(add(),true):f.dataset.f==='fdown'?(saveOwn(),true):false;
 const enter=t=>t.id==='fd-q'?(net(),true):false;
 document.addEventListener('error',v=>{const t=v.target;if(t?.matches?.('.fpic img'))t.remove()},true);document.addEventListener('load',v=>{const t=v.target;if(t?.matches?.('.fpic img'))t.classList.add('on')},true);
-return{P:{fooddb:pDb,foodp:pP,foodown:pOwn},ACT,input,submit,enter,_:{BASE,prod,parse,db:()=>DB}}}
+/* Podpowiedzi dla pola w zakładce Jedzenie: najpierw Twoje, potem podstawowe i sklepowe */
+function hits(s,n=6){load();const o=q,oz=sh;q=s;sh='';const a=hit(mine()).slice(0,3),b=rank(hit(BASE)).slice(0,4).filter(x=>!a.some(y=>same(x,y))),z=shopHit(s).slice(0,40).filter(x=>![...a,...b].some(y=>same(x,y)));q=o;sh=oz;return[...a,...b,...z].slice(0,n)}
+const api={P:{fooddb:pDb,foodp:pP,foodown:pOwn},ACT,input,submit,enter,hits,row,open,mine:x=>mine().find(y=>same(x,y))||strip(x),load,before:null,_:{BASE,prod,parse,db:()=>DB}};return api}

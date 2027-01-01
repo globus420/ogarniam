@@ -11,7 +11,7 @@ if ! command -v xcodegen >/dev/null; then
     brew install xcodegen
   fi
 fi
-VERSION="3.5.${GITHUB_RUN_NUMBER:-0}"
+VERSION="3.6.${GITHUB_RUN_NUMBER:-0}"
 python3 tools/fonts.py || echo "Czesc czcionek zostanie wczytana z internetu."
 xcodegen generate
 if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Release -sdk iphoneos \
@@ -27,7 +27,7 @@ if ! xcodebuild -project Ogarniam.xcodeproj -target Ogarniam -configuration Rele
 fi
 APP="out/Release-iphoneos/Ogarniam.app"
 if grep -q "Produkt testowy" web/js/products.js; then echo "to probka, nie prawdziwa lista produktow"; exit 1; fi
-for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/js/life.js web/js/gym.js web/js/food.js web/js/products.js web/js/pics.js web/js/body.js web/js/recipes.js web/js/photos.js web/js/ai.js web/js/link.js web/js/mini.js web/css/winter.css web/css/life.css web/css/mini.css web/img/i-noc.png og-znak.wav og-kropla.wav og-puls.wav Metadata.appintents Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
+for f in Info.plist Ogarniam web/index.html web/js/app.js web/js/quit.js web/js/winter.js web/js/season.js web/js/plan.js web/js/life.js web/js/gym.js web/js/food.js web/js/products.js web/js/pics.js web/js/body.js web/js/recipes.js web/js/photos.js web/js/ai.js web/js/link.js web/js/mini.js web/js/serwer.js web/js/eat.js web/js/extra.js web/js/magic.js web/css/winter.css web/css/life.css web/css/mini.css web/css/v36.css web/img/i-noc.png web/img/i-jednorozec.png og-znak.wav og-kropla.wav og-puls.wav Metadata.appintents Assets.car PlugIns/OgarniamWidgets.appex/Info.plist; do
   [ -e "$APP/$f" ] || { say "### Brakuje pliku $f w gotowej aplikacji."; exit 1; }
 done
 # SideStore czyta z podpisu, ze aplikacja i widzet maja wspolny schowek. Sam podpis zaklada od nowa.
