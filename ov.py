@@ -47,7 +47,7 @@ else:
         c=meta[k]['c'][i-1]
         for u in(c['url'],f"https://api.openverse.org/v1/images/{c['id']}/thumb/?full_size=true"):
             try:
-                im=ImageOps.exif_transpose(Image.open(io.BytesIO(get(u,3)))).convert('RGB');im=ImageOps.fit(im,(480,360),Image.LANCZOS);im.save(f'p/{k}.jpg',quality=72,optimize=True,progressive=True)
+                im=ImageOps.exif_transpose(Image.open(io.BytesIO(get(u,3)))).convert('RGB');im=ImageOps.fit(im,(570,380),Image.LANCZOS);im.save(f'p/{k}.jpg',quality=66,optimize=True,progressive=True)
                 lic={'cc0':'CC0','pdm':'Domena publiczna','by':'CC BY','by-sa':'CC BY-SA'}[c['license']]+(' '+c['license_version'] if c['license'] in('by','by-sa') else '')
                 out[k]=[(c['creator'] or 'autor nieznany')[:60],lic,re.sub(r'\s+',' ',c['title'] or '')[:90],c['foreign_landing_url']];break
             except Exception as e:print(k,str(e)[:90],flush=True)
