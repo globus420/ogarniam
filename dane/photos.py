@@ -21,7 +21,7 @@ def get(url, tries=9):
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503): raise
-            time.sleep(min(60, int(e.headers.get('Retry-After') or 0) or 4 * (i + 1)))
+            time.sleep(min(20, int(e.headers.get('Retry-After') or 0) or 4 * (i + 1)))
         except OSError:
             time.sleep(2 * (i + 1))
     raise RuntimeError('nie udalo sie pobrac ' + url[:120])
@@ -50,13 +50,13 @@ def items():
 
 def search(q):
     good = []
-    for extra in (' unsplash', ' incategory:"Quality images of food"', '', ' food'):
+    for extra in ('', ' food'):
         for x in api(generator='search', gsrsearch=q + extra + ' filetype:bitmap', gsrnamespace=6, gsrlimit=20, iiurlwidth=330):
             c = info(x)
             if c['mime'] in ('image/jpeg', 'image/png') and FREE.match(c['lic']) and c['w'] >= 700 and .7 < c['w'] / c['h'] < 2 and c['u'] and all(c['t'] != g['t'] for g in good):
                 good.append(c)
-        if len(good) >= 8: break
-    return good[:8]
+        if len(good) >= 5: break
+    return good[:6]
 
 def szukaj(out):
     out.mkdir(parents=True, exist_ok=True); I = items(); meta = {}
@@ -69,7 +69,7 @@ def szukaj(out):
         if n % 50 == 0: print(n, k, len(meta[k]), flush=True)
     (out / 'kandydaci.json').write_text(json.dumps(meta, ensure_ascii=False, indent=0), encoding='utf-8')
     def thumb(u):
-        try: return ImageOps.fit(Image.open(io.BytesIO(get(u))).convert('RGB'), (180, 120))
+        try: return ImageOps.fit(Image.open(io.BytesIO(get(u, 3))).convert('RGB'), (180, 120))
         except Exception as e: print('miniatura', e, flush=True); return Image.new('RGB', (180, 120), '#a00')
     keys = list(I)
     for s in range(0, len(keys), 11):
