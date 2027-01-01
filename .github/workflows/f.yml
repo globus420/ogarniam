@@ -1,14 +1,15 @@
-name: Zdjecia Openverse
+name: Zdjecia Commons
 on: {push: {branches: [foto-36]}}
 permissions: {contents: write}
 jobs:
   f:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
-      - run: pip install pillow
       - run: |
-          if [ -f wybor.json ]; then python3 ov.py zapisz; else python3 ov.py szukaj; fi
+          pip install -q pillow
+          M=szukaj; [ -f dane/wybor.json ] && M=zapisz
+          python3 dane/photos.py $M dane/z 2>&1 | tail -30
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -A; git commit -qm "wynik [skip ci]"; git push -q
+          git add -A; git commit -qm "zdjecia $M [skip ci]"; git push -q
